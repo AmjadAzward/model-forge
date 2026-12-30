@@ -14,9 +14,9 @@ export default function Data({
     [report, load] = useState<Row>(),
     [column, choose] = useState(d.columns[0]);
   const base = "datasets/" + d.id;
-  useEffect(() => act(async () => load(await api(base + "/profile"))), []);
+  useEffect(() => void act(async () => load(await api(base + "/profile"))), []);
   useEffect(
-    () => act(async () => show(await api(base + "/preview?offset=" + offset))),
+    () => void act(async () => show(await api(base + "/preview?offset=" + offset))),
     [offset],
   );
   const stat = report?.columns.find((x: Row) => x.column === column);
