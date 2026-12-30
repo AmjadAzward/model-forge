@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from app.algorithms import Config, features, inputs
 from app.data import parse
 from app.training import split, train
