@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   LayoutDashboard,
   Folder,
@@ -75,16 +75,18 @@ export default function Workbench() {
     select(name);
     error("");
   }
+  const selected=useRef(pid);selected.current=pid;
   async function refresh() {
     const ps: Row[] = await api("projects");
     setProjects(ps);
-    const id = ps.find((x) => x.id === pid)?.id || ps[0]?.id;
+    const id = ps.find((x) => x.id === selected.current)?.id || ps[0]?.id;
     const entries = await Promise.all(
       collections.map(async (k) => [
         k,
         id ? await api(k + "?project=" + id) : [],
       ]),
     );
+    if(selected.current && ps.some(x=>x.id===selected.current) && selected.current!==id)return;
     set(Object.fromEntries(entries));
     sys(await api("system"));
   }
