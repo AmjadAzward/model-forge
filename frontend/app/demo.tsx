@@ -1,4 +1,5 @@
 "use client";
+import Advisor from "./advisor";
 import Arena from "./arena";
 import Surface from "./surface";
 import Theme from "./theme";
@@ -315,6 +316,7 @@ function Experiment({ reset }: { reset: () => void }) {
           <Arena run={model} kind={kind} t={threshold} />
           <Surface model={classifier} threshold={threshold} />
           <Diagnostics model={model} kind={kind} threshold={threshold} />
+          <Advisor />
         </div>
         <div>
           <section>
