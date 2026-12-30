@@ -120,11 +120,23 @@ def submit(config):
     job = create(
         "jobs", project, config=config.model_dump(), status="queued", trials=[]
     )
-    pool.submit(execute, job["id"])
+    if os.getenv("FORGE_BROKER"):
+        from .queue_worker import dispatch
+
+        try:
+            dispatch.apply_async(args=[job["id"]], retry=False)
+        except Exception:
+            return update(
+                "jobs", job["id"], status="failed", error="Training broker unavailable"
+            )
+    else:
+        pool.submit(execute, job["id"])
     return job
 
 
 def recover():
+    if os.getenv("FORGE_BROKER"):
+        return
     for job in listing("jobs"):
         if job["status"] in ("queued", "running"):
             update(
