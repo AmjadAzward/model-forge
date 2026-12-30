@@ -1,0 +1,125 @@
+import os, sys, time, subprocess, threading
+from concurrent.futures import ThreadPoolExecutor
+import psutil
+from .store import get, create, update, listing, artifact
+
+pool = ThreadPoolExecutor(max_workers=int(os.getenv("FORGE_WORKERS", "1")))
+lock = threading.Lock()
+
+
+def run(id: str):
+    from .data import frame
+    from .algorithms import Config, inputs
+    from .training import train
+    from skops.io import dumps
+
+    try:
+        job = get("jobs", id)
+        c = Config(**job["config"])
+        data = frame(get("datasets", c.dataset))
+        model, report = train(data, c, lambda trials: update("jobs", id, trials=trials))
+        x, _ = inputs(data, c)
+        blob = artifact(dumps(model), ".skops")
+        with open(os.environ["FORGE_RESULT"], "w") as out:
+            import json
+
+            json.dump(
+                dict(
+                    **report,
+                    **blob,
+                    features=list(x),
+                    predictable=hasattr(model, "predict"),
+                ),
+                out,
+                allow_nan=False,
+            )
+    except Exception as exc:
+        update("jobs", id, error=str(exc)[:300])
+        sys.exit(1)
+
+
+def execute(id):
+    import tempfile, json
+
+    with lock:
+        job = get("jobs", id)
+        if job["status"] != "queued":
+            return
+        update("jobs", id, status="running")
+    start = time.monotonic()
+    try:
+        with tempfile.NamedTemporaryFile() as f:
+            env = dict(
+                os.environ,
+                FORGE_RESULT=f.name,
+                OMP_NUM_THREADS="1",
+                OPENBLAS_NUM_THREADS="1",
+                MKL_NUM_THREADS="1",
+                VECLIB_MAXIMUM_THREADS="1",
+            )
+            p = subprocess.Popen(
+                [sys.executable, "-m", "app.worker", id],
+                env=env,
+                stderr=subprocess.DEVNULL,
+            )
+            try:
+                while p.poll() is None:
+                    if get("jobs", id)["status"] == "cancelled":
+                        return
+                    if time.monotonic() - start > job["config"]["seconds"]:
+                        raise TimeoutError("Time limit exceeded")
+                    if (
+                        psutil.Process(p.pid).memory_info().rss
+                        > int(os.getenv("FORGE_MEMORY_MB", "1500")) * 1024**2
+                    ):
+                        raise MemoryError("Memory limit exceeded")
+                    time.sleep(0.25)
+                if p.returncode:
+                    raise ValueError(
+                        get("jobs", id).get("error", "Training process exited")
+                    )
+                result = json.load(f)
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                p.wait()
+        with lock:
+            if get("jobs", id)["status"] == "cancelled":
+                return
+            exp = create(
+                "experiments",
+                job["project"],
+                job=id,
+                config=job["config"],
+                duration=time.monotonic() - start,
+                **result,
+            )
+            update("jobs", id, status="complete", experiment=exp["id"])
+    except Exception as exc:
+        with lock:
+            if get("jobs", id)["status"] != "cancelled":
+                update("jobs", id, status="failed", error=str(exc)[:300])
+
+
+def submit(config):
+    project = get("datasets", config.dataset)["project"]
+    job = create(
+        "jobs", project, config=config.model_dump(), status="queued", trials=[]
+    )
+    pool.submit(execute, job["id"])
+    return job
+
+
+def recover():
+    for job in listing("jobs"):
+        if job["status"] in ("queued", "running"):
+            update(
+                "jobs",
+                job["id"],
+                status="failed",
+                error="Worker interrupted. Retry to resume.",
+            )
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])
