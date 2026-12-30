@@ -106,3 +106,33 @@
     font-size: 12px;
   }
 }
+.matrix {
+  table-layout: fixed;
+  width: 100%;
+}
+.matrix td,
+.matrix th {
+  padding: 5px;
+  text-align: center;
+  white-space: normal;
+  font-size: 12px;
+}
+.matrix button {
+  width: 100%;
+  justify-content: center;
+  font-size: 18px;
+  background: #fff0e2;
+  color: #97401c;
+}
+.matrix button[data-correct="true"] {
+  background: #dcf6ef;
+  color: #05665b;
+}
+.matrix button:hover {
+  outline: 2px solid currentColor;
+  color: white;
+  background: #203055;
+}
+.layout > div {
+  min-width: 0;
+}

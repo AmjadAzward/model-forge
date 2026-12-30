@@ -73,97 +73,146 @@ export default function Demo() {
         </p>
       </div>
       <div className={styles.layout}>
-        <section>
-          <div className={styles.row}>
-            <h2>Decision boundary</h2>
-            <span>Seed {seed}</span>
-          </div>
-          <label>
-            Classifier
-            <select
-              value={knn ? "neighbors" : "logistic"}
-              onChange={(e) => setKnn(e.target.value === "neighbors")}
+        <div>
+          <section>
+            <div className={styles.row}>
+              <h2>Decision boundary</h2>
+              <span>Seed {seed}</span>
+            </div>
+            <label>
+              Classifier
+              <select
+                value={knn ? "neighbors" : "logistic"}
+                onChange={(e) => setKnn(e.target.value === "neighbors")}
+              >
+                <option value="logistic">Logistic regression</option>
+                <option value="neighbors">9 nearest neighbors</option>
+              </select>
+            </label>
+            <svg
+              viewBox="0 0 600 360"
+              role="img"
+              aria-label="Two training classes, fitted boundary and prediction point"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                setX(+((2 * (e.clientX - r.left)) / r.width - 1).toFixed(2));
+                setY(+(1 - (2 * (e.clientY - r.top)) / r.height).toFixed(2));
+              }}
             >
-              <option value="logistic">Logistic regression</option>
-              <option value="neighbors">9 nearest neighbors</option>
-            </select>
-          </label>
-          <svg
-            viewBox="0 0 600 360"
-            role="img"
-            aria-label="Two training classes, fitted boundary and prediction point"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              setX(+((2 * (e.clientX - r.left)) / r.width - 1).toFixed(2));
-              setY(+(1 - (2 * (e.clientY - r.top)) / r.height).toFixed(2));
-            }}
-          >
-            <rect width="600" height="360" fill="#f1efff" />
-            {knn ? (
-              <path
-                fill="#e2f7f3"
-                d={grid
-                  .map((score, i) =>
-                    score >= threshold
-                      ? `M${10 * (i % 60)} ${10 * Math.floor(i / 60)}h10v10h-10Z`
-                      : "",
-                  )
-                  .join("")}
-              />
-            ) : (
-              <polygon
-                points={`0,0 600,0 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
-                fill="#e2f7f3"
-              />
-            )}
-            {[1, 2, 3, 4].map((i) => (
-              <path
-                key={i}
-                d={`M${120 * i} 0v360 M0 ${72 * i}h600`}
-                stroke="#fff"
-                strokeWidth="2"
-              />
-            ))}
-            {model.train.map(({ x, y, label }, i) => (
-              <circle
-                key={i}
-                cx={px(x)}
-                cy={py(y)}
-                r="4.2"
-                fill={label ? "#00897e" : "#6554c0"}
-                opacity=".8"
-              />
-            ))}
-            {!knn && (
-              <line
-                x1="0"
-                x2="600"
-                y1={py(model.boundary(-1, threshold))}
-                y2={py(model.boundary(1, threshold))}
-                stroke="#172042"
-                strokeWidth="2.5"
-              />
-            )}
-            <g
-              transform={`translate(${px(x)} ${py(y)})`}
-              stroke="#142047"
-              strokeWidth="3"
-            >
-              <circle r="11" fill="white" />
-              <path d="M-7 0h14M0 -7v14" />
-            </g>
-          </svg>
-          <div className={styles.row}>
-            <b style={{ color: "#6554c0" }}>● Class 0</b>
-            <b style={{ color: "#00776e" }}>● Class 1</b>
-            <span>Click to predict</span>
-          </div>
-          {slider("Label noise", noise, setNoise, 0, 3)}
-          {slider("Class 1 threshold", threshold, setThreshold, 0.05, 0.95)}
-          <button onClick={() => setSeed((s) => s + 1)}>
-            <Dices size={17} /> Train on new data
-          </button>
-        </section>
+              <rect width="600" height="360" fill="#f1efff" />
+              {knn ? (
+                <path
+                  fill="#e2f7f3"
+                  d={grid
+                    .map((score, i) =>
+                      score >= threshold
+                        ? `M${10 * (i % 60)} ${10 * Math.floor(i / 60)}h10v10h-10Z`
+                        : "",
+                    )
+                    .join("")}
+                />
+              ) : (
+                <polygon
+                  points={`0,0 600,0 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
+                  fill="#e2f7f3"
+                />
+              )}
+              {[1, 2, 3, 4].map((i) => (
+                <path
+                  key={i}
+                  d={`M${120 * i} 0v360 M0 ${72 * i}h600`}
+                  stroke="#fff"
+                  strokeWidth="2"
+                />
+              ))}
+              {model.train.map(({ x, y, label }, i) => (
+                <circle
+                  key={i}
+                  cx={px(x)}
+                  cy={py(y)}
+                  r="4.2"
+                  fill={label ? "#00897e" : "#6554c0"}
+                  opacity=".8"
+                />
+              ))}
+              {!knn && (
+                <line
+                  x1="0"
+                  x2="600"
+                  y1={py(model.boundary(-1, threshold))}
+                  y2={py(model.boundary(1, threshold))}
+                  stroke="#172042"
+                  strokeWidth="2.5"
+                />
+              )}
+              <g
+                transform={`translate(${px(x)} ${py(y)})`}
+                stroke="#142047"
+                strokeWidth="3"
+              >
+                <circle r="11" fill="white" />
+                <path d="M-7 0h14M0 -7v14" />
+              </g>
+            </svg>
+            <div className={styles.row}>
+              <b style={{ color: "#6554c0" }}>● Class 0</b>
+              <b style={{ color: "#00776e" }}>● Class 1</b>
+              <span>Click to predict</span>
+            </div>
+            {slider("Label noise", noise, setNoise, 0, 3)}
+            {slider("Class 1 threshold", threshold, setThreshold, 0.05, 0.95)}
+            <button onClick={() => setSeed((s) => s + 1)}>
+              <Dices size={17} /> Train on new data
+            </button>
+          </section>
+          <section>
+            <h2>Confusion matrix</h2>
+            <p>
+              Choose a count to inspect the first matching test point on the
+              plot.
+            </p>
+            <table className={styles.matrix}>
+              <thead>
+                <tr>
+                  <th>Actual</th>
+                  <th>Predicted 0</th>
+                  <th>Predicted 1</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[0, 1].map((actual) => (
+                  <tr key={actual}>
+                    <th scope="row">Class {actual}</th>
+                    {[0, 1].map((predicted) => {
+                      const matches = results.filter(
+                        (r) => r.label === actual && r.predicted === predicted,
+                      );
+                      return (
+                        <td key={predicted}>
+                          <button
+                            disabled={!matches.length}
+                            aria-label={`Actual ${actual}, predicted ${predicted}, ${matches.length} points`}
+                            data-correct={actual === predicted}
+                            onClick={() => {
+                              const point = matches[0];
+                              setX(point.x);
+                              setY(point.y);
+                              document
+                                .querySelector('svg[role="img"]')
+                                ?.scrollIntoView({ block: "center" });
+                            }}
+                          >
+                            {matches.length}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </div>
         <div>
           <section>
             <h2>Test accuracy</h2>
