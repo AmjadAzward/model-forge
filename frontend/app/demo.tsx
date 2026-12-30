@@ -1,4 +1,5 @@
 "use client";
+import Diagnostics from "./diagnostics";
 import { useMemo, useState } from "react";
 import { Dices, Layers, Cpu } from "lucide-react";
 import { fitDemo } from "./demo-model";
@@ -271,6 +272,7 @@ function Experiment({ reset }: { reset: () => void }) {
             </table>
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
+          <Diagnostics model={model} kind={kind} threshold={threshold} />
         </div>
         <div>
           <section>
