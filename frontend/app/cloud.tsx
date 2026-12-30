@@ -1,3 +1,4 @@
+import { report } from "./report";
 import Members from "./members";
 import { useState } from "react";
 import { algorithms, names, type Algorithm } from "./classifiers";
@@ -151,7 +152,19 @@ export default function Cloud() {
                 <input required name={String(i)} type="number" step="any" />
               </label>
             ))}
-            <button>Predict</button>
+            <button>Predict</button>{" "}
+            <button
+              type="button"
+              onClick={() =>
+                report(names[active.algorithm], active.correct, active.total, [
+                  "Model " + active.id,
+                  active.columns.length + " numeric features",
+                  "Seeded 80/20 split   /   Threshold 0.5",
+                ])
+              }
+            >
+              Download PDF report
+            </button>
             <details>
               <summary>Share evaluation</summary>
               <p>

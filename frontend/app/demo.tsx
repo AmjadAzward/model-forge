@@ -4,6 +4,7 @@ import Network from "./network";
 import Advisor from "./advisor";
 import Arena from "./arena";
 import Surface from "./surface";
+import { report } from "./report";
 import Theme from "./theme";
 import Diagnostics from "./diagnostics";
 import { useMemo, useState } from "react";
@@ -313,6 +314,51 @@ function Experiment({ reset }: { reset: () => void }) {
                 ))}
               </tbody>
             </table>
+            <button
+              onClick={() =>
+                report(
+                  names[kind],
+                  correct,
+                  50,
+                  [
+                    "Pattern " +
+                      pattern +
+                      "   /   Seed " +
+                      seed +
+                      "   /   Noise " +
+                      noise +
+                      "   /   Threshold " +
+                      threshold,
+                    model.train.length +
+                      " training rows including " +
+                      extra.length +
+                      " hand-drawn points",
+                    "True positives " +
+                      tp +
+                      "   /   True negatives " +
+                      (correct - tp),
+                    "False positives " +
+                      (called - tp) +
+                      "   /   False negatives " +
+                      (positives - tp),
+                    "Precision " +
+                      metric(tp, called) +
+                      "   /   Recall " +
+                      metric(tp, positives) +
+                      "   /   F1 " +
+                      metric(2 * tp, positives + called),
+                  ],
+                  algorithms.map((k) => [
+                    names[k],
+                    model.scores.filter(
+                      (p) => Number(p[k] >= threshold) === p.label,
+                    ).length * 2,
+                  ]),
+                )
+              }
+            >
+              Download PDF report
+            </button>{" "}
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
           <Arena run={model} kind={kind} t={threshold} />
