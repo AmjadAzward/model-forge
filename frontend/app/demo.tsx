@@ -9,7 +9,11 @@ export default function Demo() {
     [noise, setNoise] = useState(1),
     [x, setX] = useState(0.35),
     [y, setY] = useState(0.1);
-  const model = useMemo(() => fitDemo(seed, noise), [seed, noise]);
+  const [pattern, setPattern] = useState("linear");
+  const model = useMemo(
+    () => fitDemo(seed, noise, pattern),
+    [seed, noise, pattern],
+  );
   const [threshold, setThreshold] = useState(0.5);
   const [knn, setKnn] = useState(false);
   const probability = (knn ? model.neighbors : model.predict)(x, y);
@@ -33,7 +37,7 @@ export default function Demo() {
 
   function download() {
     const csv = [
-      "seed,noise,x,y,actual,logistic_score,knn_score,model,threshold,predicted",
+      "seed,noise,x,y,actual,logistic_score,knn_score,model,threshold,predicted,pattern",
       ...results.map((p) =>
         [
           seed,
@@ -46,6 +50,7 @@ export default function Demo() {
           knn ? "knn9" : "logistic",
           threshold,
           p.predicted,
+          pattern,
         ].join(","),
       ),
     ].join("\r\n");
@@ -104,6 +109,18 @@ export default function Demo() {
               <span>Seed {seed}</span>
             </div>
             <label>
+              Dataset pattern
+              <select
+                value={pattern}
+                onChange={(e) => setPattern(e.target.value)}
+              >
+                <option value="linear">Straight line</option>
+                <option value="circle">Circle</option>
+                <option value="xor">Opposite quadrants (XOR)</option>
+                <option value="wave">Sine wave</option>
+              </select>
+            </label>
+            <label>
               Classifier
               <select
                 value={knn ? "neighbors" : "logistic"}
@@ -137,7 +154,7 @@ export default function Demo() {
                 />
               ) : (
                 <polygon
-                  points={`0,0 600,0 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
+                  points={`0,${model.positiveEdge} 600,${model.positiveEdge} 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
                   fill="#e2f7f3"
                 />
               )}

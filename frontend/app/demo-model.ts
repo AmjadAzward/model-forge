@@ -1,4 +1,4 @@
-export function fitDemo(seed: number, noise: number) {
+export function fitDemo(seed: number, noise: number, pattern = "linear") {
   let state = seed;
   function random() {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -7,7 +7,15 @@ export function fitDemo(seed: number, noise: number) {
   const data = Array.from({ length: 250 }, () => {
     const x = random() * 2 - 1,
       y = random() * 2 - 1;
-    return { x, y, label: Number(x * 0.72 + y + (random() - 0.5) * noise > 0) };
+    const signal =
+      pattern === "circle"
+        ? 2 * (0.63 - x * x - y * y)
+        : pattern === "xor"
+          ? 3 * x * y
+          : pattern === "wave"
+            ? y - 0.7 * Math.sin(5 * x)
+            : x * 0.72 + y;
+    return { x, y, label: Number(signal + (random() - 0.5) * noise > 0) };
   });
   const train = data.slice(0, 200),
     test = data.slice(200);
@@ -50,6 +58,7 @@ export function fitDemo(seed: number, noise: number) {
     scores,
     predict,
     neighbors,
+    positiveEdge: b >= 0 ? 0 : 360,
     boundary: (x: number, threshold: number) =>
       (Math.log(threshold / (1 - threshold)) - a * x - c) / b,
   };
