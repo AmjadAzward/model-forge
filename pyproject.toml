@@ -1,0 +1,9 @@
+[project]
+name="model-forge"
+version="0.1.0"
+requires-python=">=3.12,<3.14"
+dependencies=["fastapi","uvicorn","sqlalchemy","pandas>=2.2,<3","numpy","scipy","scikit-learn>=1.6,<1.8","optuna","python-multipart","openpyxl","pyarrow","psutil","httpx","defusedxml","skops"]
+[dependency-groups]
+dev=["pytest","ruff"]
+[tool.pytest.ini_options]
+pythonpath=["backend"]
