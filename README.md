@@ -26,11 +26,17 @@ The local setup runs on CPU with SQLite. You can try the entire workflow with ge
 
 ## Try the browser demo
 
-[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Compare logistic regression and nine nearest neighbors on 200 synthetic training points. Click the plot to score a new point, or adjust the class 1 threshold to see how the decision boundary moves.
+[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Compare logistic regression, nine nearest neighbors, a decision tree, a random forest and a linear SVM on 200 synthetic training points. Click the plot to score a new point, or adjust the class 1 threshold to see how the decision boundary moves.
 
-The confusion matrix covers 50 separate test points. Select a nonempty cell to locate an example on the plot. Export the CSV to inspect both scores, labels and predictions. Repeatedly adjusting the threshold using these same examples can bias your accuracy estimate.
+The confusion matrix covers 50 separate test points. Select a nonempty cell to locate an example on the plot. Export the CSV to inspect all five scores, labels and predictions. Repeatedly adjusting the threshold using these same examples can bias your accuracy estimate.
 
-The Vercel demo runs in your browser without an account or API. For file uploads, AutoML, saved experiments and prediction endpoints, run the full workspace below.
+The browser lab computes the ROC curve, learning curve and permutation importance locally. The learning curve uses nested training subsets and the same test rows. The SVM score is a sigmoid transform of the margin and is uncalibrated.
+
+### Private cloud workspace
+
+Choose **Cloud workspace** on the live site and enter the owner key. Upload a numeric CSV with headers, 1–16 feature columns and a final 0/1 target column. Use 40–1,000 rows and files under 230 KB. Choose an algorithm and click **Train and save**. Use **Load saved models** to reopen a classifier and predict new rows. The hosted service uses an 80/20 seeded split and standardizes features using the training partition.
+
+The [Vercel API](docs/api.md#vercel-cloud-api) supports these five classifiers. For the full Python AutoML engine, persistent experiment history, GPU capability detection and local workers, use the setup below.
 
 ## Quick start
 

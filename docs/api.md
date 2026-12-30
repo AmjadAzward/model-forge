@@ -57,3 +57,18 @@ Substitute IDs from each preceding response. rows.json contains a JSON array of 
 ## Exports
 
 POST /models/{id}/export checks the digest and loads the model before returning bytes. Scikit-learn models include preprocessing inside the skops pipeline. The neural ZIP contains weights.pt and, for MLPs, features.skops. Keep the experiment JSON including configuration, feature order, class labels and dimensions alongside the ZIP. Use the matching environment and repository revision. Portable ONNX export is unavailable.
+
+## Vercel cloud API
+
+The browser lab and private cloud workspace are separate from the Python service. The Vercel project uses a private Blob store and a production-only FORGE_CLOUD_KEY. Never include this key in a NEXT_PUBLIC variable, URL, screenshot or commit. The UI keeps the entered key in memory. A key holder controls all models. This is a single-owner service.
+
+Send the key as X-API-Key to /api/cloud on the Vercel origin. GET lists up to 1,000 model IDs. POST accepts these JSON objects.
+
+| Action | Body |
+| --- | --- |
+| Train | `{"algorithm":"forest","csv":"...CSV text including header..." }` |
+| Inspect | `{"id":"MODEL_ID"}` |
+| Predict | `{"id":"MODEL_ID","values":[1,2]}` with numbers in the original column order |
+| Delete | `{"id":"MODEL_ID","action":"delete"}` |
+
+Allowed algorithm identifiers are logistic, neighbors, tree, forest and svm. The API limits JSON text to 250,000 characters. Models include scaling parameters, field names and test counts. Nearest-neighbor models retain standardized training records and labels, which may be reversible. Use non-sensitive data only. Delete models explicitly when finished. Private Blob storage and serverless calls count toward provider quotas. The cloud workspace does not provide multi-user separation, long-running background training or the Python registry.
