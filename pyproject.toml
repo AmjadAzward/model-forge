@@ -25,3 +25,6 @@ modelforge="modelforge:cli"
 [project.optional-dependencies]
 deep=["torch>=2.6,<3","pillow>=11"]
 server=["celery[redis]>=5.5,<6","psycopg[binary]>=3.2,<4"]
+
+[tool.ruff.lint.isort]
+known-first-party=["app","modelforge"]
