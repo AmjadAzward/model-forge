@@ -75,9 +75,13 @@ def create(kind: str, project: str = "", **data):
 
 def update(kind: str, id: str, **changes):
     with db.begin() as c:
+        if db.dialect.name == "sqlite":
+            c.exec_driver_sql("BEGIN IMMEDIATE")
         row = c.execute(
             select(records).filter_by(kind=kind, id=id).with_for_update()
         ).one()
+        if kind == "jobs" and row.data["status"] in {"cancelled", "failed", "complete"}:
+            return unpack(row)
         c.execute(
             records.update()
             .filter_by(id=id)
