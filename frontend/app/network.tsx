@@ -85,6 +85,7 @@ export default function Network({
       <label>
         Training epochs <output>{epochs}</output>
         <input
+          aria-label="Training epochs"
           type="range"
           min="0"
           max="60"

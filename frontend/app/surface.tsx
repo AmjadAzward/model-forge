@@ -84,6 +84,7 @@ export default function Surface({
       <label>
         Rotation <output>{Math.round(angle)}°</output>
         <input
+          aria-label="Rotation"
           type="range"
           min="0"
           max="360"

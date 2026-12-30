@@ -136,3 +136,7 @@
 .layout > div {
   min-width: 0;
 }
+.layout button[aria-pressed="true"] {
+  background: #087a72;
+  box-shadow: 0 0 0 2px #78dfc8;
+}

@@ -120,6 +120,7 @@ function Experiment({ reset }: { reset: () => void }) {
         {label}
         <output>{val.toFixed(2)}</output>
         <input
+          aria-label={label}
           type="range"
           min={min}
           max={max}
