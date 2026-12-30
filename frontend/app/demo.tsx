@@ -3,11 +3,29 @@ import { useMemo, useState } from "react";
 import { Dices, Layers, Cpu } from "lucide-react";
 import { fitDemo } from "./demo-model";
 import { algorithms, names, score, type Algorithm } from "./classifiers";
+import Cloud from "./cloud";
 import styles from "./demo.module.css";
 
 export default function Demo() {
+  const [cloud, setCloud] = useState(false);
   const [revision, restart] = useState(0);
-  return <Experiment key={revision} reset={() => restart((n) => n + 1)} />;
+  return (
+    <div className={styles.demo}>
+      <div className={styles.row} style={{ paddingTop: 16 }}>
+        <button aria-pressed={!cloud} onClick={() => setCloud(false)}>
+          Browser lab
+        </button>
+        <button aria-pressed={cloud} onClick={() => setCloud(true)}>
+          Cloud workspace
+        </button>
+      </div>
+      {cloud ? (
+        <Cloud />
+      ) : (
+        <Experiment key={revision} reset={() => restart((n) => n + 1)} />
+      )}
+    </div>
+  );
 }
 
 function Experiment({ reset }: { reset: () => void }) {
@@ -97,7 +115,7 @@ function Experiment({ reset }: { reset: () => void }) {
     );
   }
   return (
-    <div className={styles.demo}>
+    <div>
       <div className={styles.bar}>
         <img alt="" src="/icon.svg" width="40" />
         ModelForge
@@ -302,9 +320,9 @@ function Experiment({ reset }: { reset: () => void }) {
             </div>
           </section>
           <p>
-            <Layers size={16} /> This demo runs entirely in your browser.
-            Dataset uploads, AutoML and deployment require the full ModelForge
-            workspace.
+            <Layers size={16} /> This demo runs entirely in your browser. Use
+            the Cloud workspace for CSV uploads or run AutoML in the local
+            ModelForge workspace.
           </p>
         </div>
       </div>
