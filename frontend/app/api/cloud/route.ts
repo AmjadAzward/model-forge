@@ -1,27 +1,23 @@
+import { scope } from "../../accounts";
 import { get, put, del, list } from "@vercel/blob";
-import { timingSafeEqual, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import Papa from "papaparse";
 import { fit, score, algorithms, type Model } from "../../classifiers";
 
-function authorized(req: Request) {
-  const key = Buffer.from(process.env.FORGE_CLOUD_KEY || "");
-  const input = Buffer.from(req.headers.get("x-api-key") || "");
-  return (
-    key.length > 0 && input.length === key.length && timingSafeEqual(input, key)
-  );
-}
 const fail = (error: string, status = 422) =>
   Response.json({ error }, { status });
-const prefix = "classifiers/";
+
 export async function GET(req: Request) {
-  if (!authorized(req)) return fail("Enter the workspace owner key", 401);
+  const prefix = await scope(req);
+  if (!prefix) return fail("Enter an active workspace key", 401);
   const result = await list({ prefix, limit: 1000 });
   return Response.json(
     result.blobs.map((b) => b.pathname.slice(prefix.length, -5)).reverse(),
   );
 }
 export async function POST(req: Request) {
-  if (!authorized(req)) return fail("Enter the workspace owner key", 401);
+  const prefix = await scope(req);
+  if (!prefix) return fail("Enter an active workspace key", 401);
   const raw = await req.text();
   if (raw.length > 250000) return fail("Maximum request size is 250 KB", 413);
   let body;
