@@ -31,6 +31,30 @@ export default function Demo() {
     [knn, model],
   );
 
+  function download() {
+    const csv = [
+      "seed,noise,x,y,actual,logistic_score,knn_score,model,threshold,predicted",
+      ...results.map((p) =>
+        [
+          seed,
+          noise,
+          p.x,
+          p.y,
+          p.label,
+          p.logistic,
+          p.neighbors,
+          knn ? "knn9" : "logistic",
+          threshold,
+          p.predicted,
+        ].join(","),
+      ),
+    ].join("\r\n");
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    anchor.download = `modelforge-test-${seed}.csv`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+  }
   const px = (v: number) => 300 + v * 300,
     py = (v: number) => 180 - v * 180;
   function slider(
@@ -211,6 +235,7 @@ export default function Demo() {
                 ))}
               </tbody>
             </table>
+            <button onClick={download}>Export test predictions (.csv)</button>
           </section>
         </div>
         <div>
