@@ -1,11 +1,16 @@
-import asyncio, json, platform, os
+import asyncio
+import json
+import os
+import platform
+
 import psutil
-from fastapi import APIRouter, HTTPException, UploadFile, Form, Query
+from fastapi import APIRouter, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
-from .store import create, get, listing, update, remove, checked
-from .data import LIMIT, ingest, frame, rows, profile
-from .algorithms import Config, inputs, features, library
+
+from .algorithms import Config, features, inputs, library
+from .data import LIMIT, frame, ingest, profile, rows
+from .store import checked, create, get, listing, remove, update
 from .worker import lock, submit
 
 router = APIRouter()
@@ -77,8 +82,8 @@ def upload(file: UploadFile, project: str = Form(...), description: str = Form("
 
 @router.post("/projects/{id}/sample")
 def sample(id: str):
-    from sklearn.datasets import make_classification
     import pandas as pd
+    from sklearn.datasets import make_classification
 
     x, y = make_classification(n_samples=300, n_features=5, random_state=42)
     df = pd.DataFrame(x, columns=list("abcde"))

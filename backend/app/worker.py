@@ -1,17 +1,24 @@
-import os, sys, time, subprocess, threading
+import os
+import subprocess
+import sys
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+
 import psutil
-from .store import get, create, update, listing, artifact
+
+from .store import artifact, create, get, listing, update
 
 pool = ThreadPoolExecutor(max_workers=int(os.getenv("FORGE_WORKERS", "1")))
 lock = threading.Lock()
 
 
 def run(id: str):
-    from .data import frame
-    from .algorithms import Config, inputs
-    from .training import train
     from skops.io import dumps
+
+    from .algorithms import Config, inputs
+    from .data import frame
+    from .training import train
 
     try:
         job = get("jobs", id)
@@ -39,7 +46,8 @@ def run(id: str):
 
 
 def execute(id):
-    import tempfile, json
+    import json
+    import tempfile
 
     with lock:
         job = get("jobs", id)

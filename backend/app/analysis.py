@@ -1,12 +1,13 @@
+import pandas as pd
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from scipy.stats import ks_2samp, wasserstein_distance
 from scipy.spatial.distance import jensenshannon
+from scipy.stats import ks_2samp, wasserstein_distance
 from sklearn.metrics import accuracy_score, mean_absolute_error
-from .serving import reference, load
-from .store import get, create
+
 from .data import frame
-import pandas as pd
+from .serving import load, reference
+from .store import create, get
 
 router = APIRouter()
 

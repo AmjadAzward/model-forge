@@ -1,8 +1,11 @@
-import os, hashlib, uuid
-from datetime import datetime, timezone
+import hashlib
+import os
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
-from sqlalchemy import create_engine, MetaData, Table, Column, String, JSON, select
+
 from fastapi import HTTPException
+from sqlalchemy import JSON, Column, MetaData, String, Table, create_engine, select
 
 root = Path(os.getenv("FORGE_HOME", "storage")).resolve()
 root.mkdir(exist_ok=True, parents=True, mode=0o700)
@@ -21,7 +24,7 @@ records = Table(
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def unpack(row):

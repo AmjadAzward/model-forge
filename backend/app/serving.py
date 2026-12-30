@@ -1,12 +1,14 @@
 import time
-import pandas as pd
+
 import numpy as np
+import pandas as pd
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 from skops.io import loads
-from .store import create, get, listing, update, checked, remove
-from .data import frame, rows
+
 from .algorithms import Config, inputs
+from .data import frame, rows
+from .store import checked, create, get, listing, remove, update
 
 router = APIRouter()
 

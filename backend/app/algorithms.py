@@ -1,31 +1,32 @@
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
 from sklearn import (
-    ensemble as e,
-    linear_model as lm,
     cluster,
-    tree,
-    svm,
-    neighbors,
     dummy,
-    naive_bayes,
     mixture,
+    naive_bayes,
+    neighbors,
     neural_network,
+    svm,
+    tree,
 )
+from sklearn import ensemble as e
+from sklearn import linear_model as lm
+from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import PCA
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_selection import VarianceThreshold
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import (
-    StandardScaler,
     MinMaxScaler,
-    RobustScaler,
     OneHotEncoder,
     OrdinalEncoder,
     PolynomialFeatures,
+    RobustScaler,
+    StandardScaler,
 )
-from sklearn.pipeline import make_pipeline
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.decomposition import PCA
-from sklearn.feature_selection import VarianceThreshold
 
 
 def registry(*classes):

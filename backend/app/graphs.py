@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from .store import get, create, update, remove
+
 from .algorithms import Config
+from .store import create, get, remove, update
 from .worker import submit
 
 router = APIRouter()
