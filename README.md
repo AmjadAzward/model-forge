@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="#quick-start"><img src="docs/assets/banner.svg" alt="ModelForge — From raw data to intelligent models" width="100%" /></a>
+<a href="https://model-forge-three.vercel.app/"><img src="docs/assets/banner.svg" alt="ModelForge — From raw data to intelligent models" width="100%" /></a>
 
-[**Quick start**](#quick-start) · [Train your first model](#train-your-first-model) · [Workspace gallery](#workspace-gallery) · [Explore a result](#explore-a-result) · [**API and SDK**](docs/api.md) · [Deployment](docs/deployment.md)
+[**Try the live demo**](https://model-forge-three.vercel.app/) · [Local setup](#quick-start) · [Train your first model](#train-your-first-model) · [Workspace gallery](#workspace-gallery) · [Explore a result](#explore-a-result) · [**API and SDK**](docs/api.md) · [Deployment](docs/deployment.md)
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-101936?style=for-the-badge&logo=nextdotjs&logoColor=white)](frontend/app)
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](frontend/tsconfig.json)
@@ -23,6 +23,12 @@
 The local setup runs on CPU with SQLite. You can try the entire workflow with generated data, inspect each trial, and make a prediction without creating a cloud account.
 
 [![ModelForge dashboard with one dataset, one completed experiment, a registered model and an active deployment](docs/assets/dashboard.png)](docs/assets/dashboard.png)
+
+## Try the browser demo
+
+[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Change the label noise to retrain logistic regression on 200 synthetic points, then click the plot to predict a class. The accuracy panel scores 50 separate test points.
+
+The Vercel demo runs in your browser without an account or API. For file uploads, AutoML, saved experiments and prediction endpoints, run the full workspace below.
 
 ## Quick start
 
