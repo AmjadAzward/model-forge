@@ -1,4 +1,5 @@
 "use client";
+import Surface from "./surface";
 import Theme from "./theme";
 import Diagnostics from "./diagnostics";
 import { useMemo, useState } from "react";
@@ -310,6 +311,7 @@ function Experiment({ reset }: { reset: () => void }) {
             </table>
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
+          <Surface model={classifier} threshold={threshold} />
           <Diagnostics model={model} kind={kind} threshold={threshold} />
         </div>
         <div>
