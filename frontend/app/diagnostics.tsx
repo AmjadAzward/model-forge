@@ -46,7 +46,7 @@ export default function Diagnostics({
     const accuracy = (scores: number[]) =>
       scores.filter((v, i) => Number(v >= threshold) === model.test[i].label)
         .length * 2;
-    const curve = [40, 80, 120, 160, 200].map((x) => {
+    const curve = [40, 80, 120, 160, model.samples.length].map((x) => {
       const m = fit(model.samples.slice(0, x), kind, model.seed);
       return { x, y: accuracy(model.test.map((p) => score(m, [p.x, p.y]))) };
     });
@@ -109,7 +109,7 @@ export default function Diagnostics({
       )}
       <h2>Learning curve</h2>
       <p>Test accuracy (%) by number of training examples</p>
-      {chart(curve, "Accuracy %", 200)}
+      {chart(curve, "Accuracy %", model.samples.length)}
       <h2>Permutation importance</h2>
       <p>
         Accuracy drop in percentage points after five shuffles per feature.

@@ -5,7 +5,12 @@ import {
   type Algorithm,
   type Model,
 } from "./classifiers";
-export function fitDemo(seed: number, noise: number, pattern = "linear") {
+export function fitDemo(
+  seed: number,
+  noise: number,
+  pattern = "linear",
+  extra: { x: number; y: number; label: number }[] = [],
+) {
   let state = seed;
   function random() {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -24,7 +29,7 @@ export function fitDemo(seed: number, noise: number, pattern = "linear") {
             : x * 0.72 + y;
     return { x, y, label: Number(signal + (random() - 0.5) * noise > 0) };
   });
-  const train = data.slice(0, 200),
+  const train = data.slice(0, 200).concat(extra),
     test = data.slice(200);
 
   const samples = train.map((p) => ({ x: [p.x, p.y], y: p.label }));

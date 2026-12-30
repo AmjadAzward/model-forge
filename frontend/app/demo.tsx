@@ -37,9 +37,11 @@ function Experiment({ reset }: { reset: () => void }) {
     [x, setX] = useState(0.35),
     [y, setY] = useState(0.1);
   const [pattern, setPattern] = useState("linear");
+  const [extra, draw] = useState<{ x: number; y: number; label: number }[]>([]);
+  const [brush, paint] = useState(-1);
   const model = useMemo(
-    () => fitDemo(seed, noise, pattern),
-    [seed, noise, pattern],
+    () => fitDemo(seed, noise, pattern, extra),
+    [seed, noise, pattern, extra],
   );
   const [threshold, setThreshold] = useState(0.5);
   const [kind, select] = useState<Algorithm>("logistic");
@@ -130,8 +132,8 @@ function Experiment({ reset }: { reset: () => void }) {
         <small>INTERACTIVE LAB　 /　 CLASSIFICATION</small>
         <h1>Train a classifier</h1>
         <p>
-          Compare five classifiers trained on the same 200 synthetic points.
-          Click the plot to predict a new point.
+          Compare five classifiers trained on the same {model.train.length}{" "}
+          training points. Click the plot to predict a new point.
         </p>
       </div>
       <div className={styles.layout}>
@@ -166,12 +168,45 @@ function Experiment({ reset }: { reset: () => void }) {
                 ))}
               </select>
             </label>
+            <div className={styles.row}>
+              {[-1, 0, 1].map((v) => (
+                <button
+                  key={v}
+                  aria-pressed={brush === v}
+                  onClick={() => paint(v)}
+                >
+                  {v < 0 ? "Predict" : "Draw " + v}
+                </button>
+              ))}
+              <button
+                disabled={!extra.length}
+                onClick={() => draw(extra.slice(0, -1))}
+              >
+                Undo
+              </button>
+              <button disabled={!extra.length} onClick={() => draw([])}>
+                Clear
+              </button>
+            </div>
+            <p>
+              {extra.length}/100 added points · Click to add a labeled point and
+              refit. The 50 test points stay separate.
+            </p>
             <svg
               viewBox="0 0 600 360"
               role="img"
               aria-label="Two training classes, fitted boundary and prediction point"
               onClick={(e) => {
                 const r = e.currentTarget.getBoundingClientRect();
+                if (brush >= 0 && extra.length < 100)
+                  draw([
+                    ...extra,
+                    {
+                      x: (2 * (e.clientX - r.left)) / r.width - 1,
+                      y: 1 - (2 * (e.clientY - r.top)) / r.height,
+                      label: brush,
+                    },
+                  ]);
                 setX(+((2 * (e.clientX - r.left)) / r.width - 1).toFixed(2));
                 setY(+(1 - (2 * (e.clientY - r.top)) / r.height).toFixed(2));
               }}
@@ -200,7 +235,8 @@ function Experiment({ reset }: { reset: () => void }) {
                   key={i}
                   cx={px(x)}
                   cy={py(y)}
-                  r="4.2"
+                  r={i >= 200 ? 6 : 4.2}
+                  stroke={i >= 200 ? "#182042" : "none"}
                   fill={label ? "#00897e" : "#6554c0"}
                   opacity=".8"
                 />
