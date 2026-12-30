@@ -42,3 +42,7 @@ ModelForge is a working single-user CPU application. [info.md](info.md) describe
 ## Operational limits
 
 Use one API process for local mode. Metadata and dashboard queries currently load complete collections. Ingestion and inference limits are best effort. Only the local worker marks interrupted jobs failed on restart. Failure recovery across distributed workers, sustained load, browser coverage of every control, internationalization, accessibility and security hardening remain unverified. See [security and data retention](SECURITY.md).
+
+## Container verification
+
+[GitHub Actions run 52670373269](https://github.com/AmjadAzward/model-forge/actions/runs/52670373269) passed both Linux jobs at code revision 4c5ff1b. The Compose check built the images, started PostgreSQL, Redis, Celery, FastAPI and Next.js, checked API health, ran a real training demo through the queue and fetched the web page. The separate lightweight job ran setup, tests, production build and the Chromium workflow. Docker was unavailable locally on macOS. GitHub reported an action runtime deprecation warning and ran the affected actions on Node 24.
