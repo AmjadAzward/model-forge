@@ -11,3 +11,5 @@ storage/
 artifacts/
 *.db
 .DS_Store
+frontend/next-env.d.ts
+frontend/test-results/
