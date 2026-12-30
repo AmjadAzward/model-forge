@@ -1,3 +1,4 @@
+import Members from "./members";
 import { useState } from "react";
 import { algorithms, names, type Algorithm } from "./classifiers";
 type Summary = {
@@ -48,7 +49,7 @@ export default function Cloud() {
       </p>
       <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
         <label>
-          Owner key
+          Workspace key · owner or member
           <input
             type="password"
             autoComplete="off"
@@ -64,6 +65,7 @@ export default function Cloud() {
         <button onClick={() => run(async () => setIds(await call()))}>
           Load saved models
         </button>
+        <Members key={key} credential={key} />
         {ids.length > 0 && (
           <label>
             Saved model
