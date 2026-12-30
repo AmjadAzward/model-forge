@@ -172,6 +172,8 @@ export default function Workbench() {
     Experiments: experiments.length,
     Models: models.length,
     Deployments: deployments.length,
+    Jobs: jobs.length,
+    Monitoring: calls.length,
   };
   return (
     <>
@@ -252,9 +254,36 @@ export default function Workbench() {
               </section>
               <div className="grid">
                 {Object.entries(metrics).map(([k, v]) => (
-                  <article key={k} onClick={() => go(k)}>
-                    {k}
+                  <article
+                    key={k}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (["Enter", " "].includes(e.key)) {
+                        e.preventDefault();
+                        go(k);
+                      }
+                    }}
+                    onClick={() => go(k)}
+                  >
+                    {k === "Monitoring" ? "API requests" : k}
                     <strong>{v}</strong>
+                    {k === "Jobs" && (
+                      <small>
+                        {active.length} active ·{" "}
+                        {jobs.filter((j) => j.status === "failed").length}{" "}
+                        failed
+                      </small>
+                    )}
+                    {k === "Monitoring" && calls.length > 0 && (
+                      <small>
+                        {Math.round(
+                          calls.reduce((sum, c) => sum + c.latency_ms, 0) /
+                            calls.length,
+                        )}{" "}
+                        ms mean
+                      </small>
+                    )}
                   </article>
                 ))}
               </div>
@@ -264,6 +293,14 @@ export default function Workbench() {
                   rows={experiments.slice(0, 5).map((e) => ({
                     algorithm: e.name,
                     task: e.config.task,
+                    evaluation:
+                      e.metrics.accuracy != null
+                        ? "Accuracy " + fmt(e.metrics.accuracy)
+                        : e.metrics.mae != null
+                          ? "MAE " + fmt(e.metrics.mae)
+                          : e.metrics.silhouette != null
+                            ? "Silhouette " + fmt(e.metrics.silhouette)
+                            : "—",
                     seconds: e.duration,
                     created: new Date(e.created).toLocaleString(),
                   }))}
