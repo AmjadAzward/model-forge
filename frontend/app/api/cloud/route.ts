@@ -1,6 +1,6 @@
 import { scope } from "../../accounts";
 import { get, put, del, list } from "@vercel/blob";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import Papa from "papaparse";
 import { fit, score, algorithms, type Model } from "../../classifiers";
 
@@ -107,7 +107,14 @@ export async function POST(req: Request) {
   if (typeof body.id !== "string" || !/^\d{13}-[a-f0-9-]{36}$/.test(body.id))
     return fail("Invalid model ID");
   const path = prefix + body.id + ".json";
+  const token = createHash("sha256").update(path).digest("hex");
+  const share = "shares/" + token + ".json";
+  if (body.action === "unpublish") {
+    await del(share);
+    return Response.json({ removed: true });
+  }
   if (body.action === "delete") {
+    await del(share);
     await del(path);
     return Response.json({ deleted: true });
   }
@@ -116,11 +123,30 @@ export async function POST(req: Request) {
   const { summary, model, mean, scale } = (await new Response(
     file.stream,
   ).json()) as {
-    summary: { columns: string[] };
+    summary: {
+      columns: string[];
+      algorithm: string;
+      total: number;
+      correct: number;
+    };
     model: Model;
     mean: number[];
     scale: number[];
   };
+  if (body.action === "publish") {
+    const { algorithm, correct, total, columns } = summary;
+    await put(
+      share,
+      JSON.stringify({ algorithm, correct, total, count: columns.length }),
+      {
+        access: "private",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      },
+    );
+    return Response.json({ url: "/share/" + token });
+  }
   if (body.values === undefined) return Response.json(summary);
   if (
     !Array.isArray(body.values) ||

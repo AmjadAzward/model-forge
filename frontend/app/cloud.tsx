@@ -9,6 +9,7 @@ type Summary = {
   total: number;
 };
 export default function Cloud() {
+  const [link, setLink] = useState("");
   const [key, setKey] = useState(""),
     [ids, setIds] = useState<string[]>([]),
     [active, setActive] = useState<Summary>(),
@@ -28,6 +29,7 @@ export default function Cloud() {
   }
   async function run(fn: () => Promise<void>) {
     setBusy(true);
+    setLink("");
     message("");
     show("");
     try {
@@ -56,6 +58,7 @@ export default function Cloud() {
             value={key}
             onChange={(e) => {
               setKey(e.target.value);
+              setLink("");
               setActive(undefined);
               setIds([]);
               show("");
@@ -148,7 +151,45 @@ export default function Cloud() {
                 <input required name={String(i)} type="number" step="any" />
               </label>
             ))}
-            <button>Predict</button>{" "}
+            <button>Predict</button>
+            <details>
+              <summary>Share evaluation</summary>
+              <p>
+                Anyone with this link can view the algorithm, feature count and
+                test results. Training rows and model weights remain private.
+                Publishing again reuses the link.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  run(async () =>
+                    setLink(
+                      (await call({ id: active.id, action: "publish" })).url,
+                    ),
+                  )
+                }
+              >
+                Publish results
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  run(async () => {
+                    await call({ id: active.id, action: "unpublish" });
+                    show("Results unpublished");
+                  })
+                }
+              >
+                Unpublish
+              </button>
+              {link && (
+                <p style={{ overflowWrap: "anywhere" }}>
+                  <a href={link} target="_blank" rel="noreferrer">
+                    {location.origin + link}
+                  </a>
+                </p>
+              )}
+            </details>{" "}
             <button
               type="button"
               onClick={() => {
