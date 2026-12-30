@@ -10,7 +10,27 @@ export default function Demo() {
     [x, setX] = useState(0.35),
     [y, setY] = useState(0.1);
   const model = useMemo(() => fitDemo(seed, noise), [seed, noise]);
-  const probability = model.predict(x, y);
+  const [threshold, setThreshold] = useState(0.5);
+  const [knn, setKnn] = useState(false);
+  const probability = (knn ? model.neighbors : model.predict)(x, y);
+  const results = model.scores.map((p) => ({
+    ...p,
+    predicted: Number((knn ? p.neighbors : p.logistic) >= threshold),
+  }));
+  const correct = results.filter((p) => p.predicted === p.label).length;
+  const grid = useMemo(
+    () =>
+      knn
+        ? Array.from({ length: 60 * 36 }, (_, i) =>
+            model.neighbors(
+              ((i % 60) + 0.5) / 30 - 1,
+              1 - (Math.floor(i / 60) + 0.5) / 18,
+            ),
+          )
+        : [],
+    [knn, model],
+  );
+
   const px = (v: number) => 300 + v * 300,
     py = (v: number) => 180 - v * 180;
   function slider(
@@ -48,8 +68,8 @@ export default function Demo() {
         <small>INTERACTIVE LAB　 /　 CLASSIFICATION</small>
         <h1>Train a classifier</h1>
         <p>
-          Change the noise to retrain logistic regression on 200 synthetic
-          points. Move the crosshair to predict a new point.
+          Compare two classifiers trained on the same 200 synthetic points.
+          Click the plot to predict a new point.
         </p>
       </div>
       <div className={styles.layout}>
@@ -58,6 +78,16 @@ export default function Demo() {
             <h2>Decision boundary</h2>
             <span>Seed {seed}</span>
           </div>
+          <label>
+            Classifier
+            <select
+              value={knn ? "neighbors" : "logistic"}
+              onChange={(e) => setKnn(e.target.value === "neighbors")}
+            >
+              <option value="logistic">Logistic regression</option>
+              <option value="neighbors">9 nearest neighbors</option>
+            </select>
+          </label>
           <svg
             viewBox="0 0 600 360"
             role="img"
@@ -69,10 +99,23 @@ export default function Demo() {
             }}
           >
             <rect width="600" height="360" fill="#f1efff" />
-            <polygon
-              points={`0,0 600,0 600,${py(model.boundary(1))} 0,${py(model.boundary(-1))}`}
-              fill="#e2f7f3"
-            />
+            {knn ? (
+              <path
+                fill="#e2f7f3"
+                d={grid
+                  .map((score, i) =>
+                    score >= threshold
+                      ? `M${10 * (i % 60)} ${10 * Math.floor(i / 60)}h10v10h-10Z`
+                      : "",
+                  )
+                  .join("")}
+              />
+            ) : (
+              <polygon
+                points={`0,0 600,0 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
+                fill="#e2f7f3"
+              />
+            )}
             {[1, 2, 3, 4].map((i) => (
               <path
                 key={i}
@@ -91,14 +134,16 @@ export default function Demo() {
                 opacity=".8"
               />
             ))}
-            <line
-              x1="0"
-              x2="600"
-              y1={py(model.boundary(-1))}
-              y2={py(model.boundary(1))}
-              stroke="#172042"
-              strokeWidth="2.5"
-            />
+            {!knn && (
+              <line
+                x1="0"
+                x2="600"
+                y1={py(model.boundary(-1, threshold))}
+                y2={py(model.boundary(1, threshold))}
+                stroke="#172042"
+                strokeWidth="2.5"
+              />
+            )}
             <g
               transform={`translate(${px(x)} ${py(y)})`}
               stroke="#142047"
@@ -114,6 +159,7 @@ export default function Demo() {
             <span>Click to predict</span>
           </div>
           {slider("Label noise", noise, setNoise, 0, 3)}
+          {slider("Class 1 threshold", threshold, setThreshold, 0.05, 0.95)}
           <button onClick={() => setSeed((s) => s + 1)}>
             <Dices size={17} /> Train on new data
           </button>
@@ -121,19 +167,33 @@ export default function Demo() {
         <div>
           <section>
             <h2>Test accuracy</h2>
-            <strong>{model.correct * 2}%</strong>
-            {model.correct} of 50 held-out points classified correctly.
+            <strong>{correct * 2}%</strong>
+            {correct} of 50 held-out points classified correctly.
+          </section>
+          <section>
+            <h2>Model comparison</h2>
+            {(["logistic", "neighbors"] as const).map((k) => (
+              <p key={k}>
+                {k === "logistic"
+                  ? "Logistic regression"
+                  : "9 nearest neighbors"}
+                <output>
+                  {model.scores.filter(
+                    (p) => Number(p[k] >= threshold) === p.label,
+                  ).length * 2}
+                  %
+                </output>
+              </p>
+            ))}
+            <p>Both scores use the same 50 test points and threshold.</p>
           </section>
           <section>
             <h2>Predict a point</h2>
             {slider("Feature X", x, setX)}
             {slider("Feature Y", y, setY)}
             <div className={styles.row}>
-              <b>Class {Number(probability >= 0.5)}</b>
-              <span>
-                {(100 * Math.max(probability, 1 - probability)).toFixed(1)}%
-                probability
-              </span>
+              <b>Class {Number(probability >= threshold)}</b>
+              <span>{(100 * probability).toFixed(1)}% class 1 score</span>
             </div>
           </section>
           <p>

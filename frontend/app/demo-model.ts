@@ -30,14 +30,27 @@ export function fitDemo(seed: number, noise: number) {
     b += dy / train.length;
     c += dc / train.length;
   }
-  const correct = test.filter(
-    (p) => Number(predict(p.x, p.y) >= 0.5) === p.label,
-  ).length;
+  const neighbors = (x: number, y: number) => {
+    const nearest = train
+      .map((p) => ({
+        distance: (x - p.x) ** 2 + (y - p.y) ** 2,
+        label: p.label,
+      }))
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, 9);
+    return nearest.reduce((sum, p) => sum + p.label, 0) / nearest.length;
+  };
+  const scores = test.map((p) => ({
+    ...p,
+    logistic: predict(p.x, p.y),
+    neighbors: neighbors(p.x, p.y),
+  }));
   return {
     train,
-    test,
-    correct,
+    scores,
     predict,
-    boundary: (x: number) => -(a * x + c) / b,
+    neighbors,
+    boundary: (x: number, threshold: number) =>
+      (Math.log(threshold / (1 - threshold)) - a * x - c) / b,
   };
 }
