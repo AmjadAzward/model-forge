@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Dices, Layers, Cpu } from "lucide-react";
 import { fitDemo } from "./demo-model";
+import { algorithms, names, score, type Algorithm } from "./classifiers";
 import styles from "./demo.module.css";
 
 export default function Demo() {
@@ -20,11 +21,12 @@ function Experiment({ reset }: { reset: () => void }) {
     [seed, noise, pattern],
   );
   const [threshold, setThreshold] = useState(0.5);
-  const [knn, setKnn] = useState(false);
-  const probability = (knn ? model.neighbors : model.predict)(x, y);
+  const [kind, select] = useState<Algorithm>("logistic");
+  const classifier = model.models[kind];
+  const probability = score(classifier, [x, y]);
   const results = model.scores.map((p) => ({
     ...p,
-    predicted: Number((knn ? p.neighbors : p.logistic) >= threshold),
+    predicted: Number(p[kind] >= threshold),
   }));
   const correct = results.filter((p) => p.predicted === p.label).length;
   const tp = results.filter((p) => p.label === 1 && p.predicted === 1).length;
@@ -34,20 +36,17 @@ function Experiment({ reset }: { reset: () => void }) {
     d ? ((100 * n) / d).toFixed(1) + "%" : "—";
   const grid = useMemo(
     () =>
-      knn
-        ? Array.from({ length: 60 * 36 }, (_, i) =>
-            model.neighbors(
-              ((i % 60) + 0.5) / 30 - 1,
-              1 - (Math.floor(i / 60) + 0.5) / 18,
-            ),
-          )
-        : [],
-    [knn, model],
+      Array.from({ length: 60 * 36 }, (_, i) =>
+        score(classifier, [
+          ((i % 60) + 0.5) / 30 - 1,
+          1 - (Math.floor(i / 60) + 0.5) / 18,
+        ]),
+      ),
+    [classifier],
   );
-
   function download() {
     const csv = [
-      "seed,noise,x,y,actual,logistic_score,knn_score,model,threshold,predicted,pattern",
+      "seed,noise,x,y,actual,logistic_score,knn_score,model,threshold,predicted,pattern,tree_score,forest_score,svm_score",
       ...results.map((p) =>
         [
           seed,
@@ -57,10 +56,13 @@ function Experiment({ reset }: { reset: () => void }) {
           p.label,
           p.logistic,
           p.neighbors,
-          knn ? "knn9" : "logistic",
+          kind,
           threshold,
           p.predicted,
           pattern,
+          p.tree,
+          p.forest,
+          p.svm,
         ].join(","),
       ),
     ].join("\r\n");
@@ -107,7 +109,7 @@ function Experiment({ reset }: { reset: () => void }) {
         <small>INTERACTIVE LAB　 /　 CLASSIFICATION</small>
         <h1>Train a classifier</h1>
         <p>
-          Compare two classifiers trained on the same 200 synthetic points.
+          Compare five classifiers trained on the same 200 synthetic points.
           Click the plot to predict a new point.
         </p>
       </div>
@@ -133,11 +135,14 @@ function Experiment({ reset }: { reset: () => void }) {
             <label>
               Classifier
               <select
-                value={knn ? "neighbors" : "logistic"}
-                onChange={(e) => setKnn(e.target.value === "neighbors")}
+                value={kind}
+                onChange={(e) => select(e.target.value as Algorithm)}
               >
-                <option value="logistic">Logistic regression</option>
-                <option value="neighbors">9 nearest neighbors</option>
+                {algorithms.map((k) => (
+                  <option key={k} value={k}>
+                    {names[k]}
+                  </option>
+                ))}
               </select>
             </label>
             <svg
@@ -151,23 +156,16 @@ function Experiment({ reset }: { reset: () => void }) {
               }}
             >
               <rect width="600" height="360" fill="#f1efff" />
-              {knn ? (
-                <path
-                  fill="#e2f7f3"
-                  d={grid
-                    .map((score, i) =>
-                      score >= threshold
-                        ? `M${10 * (i % 60)} ${10 * Math.floor(i / 60)}h10v10h-10Z`
-                        : "",
-                    )
-                    .join("")}
-                />
-              ) : (
-                <polygon
-                  points={`0,${model.positiveEdge} 600,${model.positiveEdge} 600,${py(model.boundary(1, threshold))} 0,${py(model.boundary(-1, threshold))}`}
-                  fill="#e2f7f3"
-                />
-              )}
+              <path
+                fill="#e2f7f3"
+                d={grid
+                  .map((score, i) =>
+                    score >= threshold
+                      ? `M${10 * (i % 60)} ${10 * Math.floor(i / 60)}h10v10h-10Z`
+                      : "",
+                  )
+                  .join("")}
+              />
               {[1, 2, 3, 4].map((i) => (
                 <path
                   key={i}
@@ -186,16 +184,6 @@ function Experiment({ reset }: { reset: () => void }) {
                   opacity=".8"
                 />
               ))}
-              {!knn && (
-                <line
-                  x1="0"
-                  x2="600"
-                  y1={py(model.boundary(-1, threshold))}
-                  y2={py(model.boundary(1, threshold))}
-                  stroke="#172042"
-                  strokeWidth="2.5"
-                />
-              )}
               <g
                 transform={`translate(${px(x)} ${py(y)})`}
                 stroke="#142047"
@@ -291,11 +279,9 @@ function Experiment({ reset }: { reset: () => void }) {
           </section>
           <section>
             <h2>Model comparison</h2>
-            {(["logistic", "neighbors"] as const).map((k) => (
+            {algorithms.map((k) => (
               <p key={k}>
-                {k === "logistic"
-                  ? "Logistic regression"
-                  : "9 nearest neighbors"}
+                {names[k]}
                 <output>
                   {model.scores.filter(
                     (p) => Number(p[k] >= threshold) === p.label,
@@ -304,7 +290,7 @@ function Experiment({ reset }: { reset: () => void }) {
                 </output>
               </p>
             ))}
-            <p>Both scores use the same 50 test points and threshold.</p>
+            <p>All scores use the same 50 test points and threshold.</p>
           </section>
           <section>
             <h2>Predict a point</h2>

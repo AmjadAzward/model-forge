@@ -1,3 +1,10 @@
+import {
+  fit,
+  score,
+  algorithms,
+  type Algorithm,
+  type Model,
+} from "./classifiers";
 export function fitDemo(seed: number, noise: number, pattern = "linear") {
   let state = seed;
   function random() {
@@ -19,47 +26,16 @@ export function fitDemo(seed: number, noise: number, pattern = "linear") {
   });
   const train = data.slice(0, 200),
     test = data.slice(200);
-  let a = 0,
-    b = 0,
-    c = 0;
-  const predict = (x: number, y: number) =>
-    1 / (1 + Math.exp(-(a * x + b * y + c)));
-  for (let epoch = 0; epoch < 160; epoch++) {
-    let dx = 0,
-      dy = 0,
-      dc = 0;
-    for (const { x, y, label } of train) {
-      const error = label - predict(x, y);
-      dx += error * x;
-      dy += error * y;
-      dc += error;
-    }
-    a += dx / train.length;
-    b += dy / train.length;
-    c += dc / train.length;
-  }
-  const neighbors = (x: number, y: number) => {
-    const nearest = train
-      .map((p) => ({
-        distance: (x - p.x) ** 2 + (y - p.y) ** 2,
-        label: p.label,
-      }))
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 9);
-    return nearest.reduce((sum, p) => sum + p.label, 0) / nearest.length;
-  };
+
+  const samples = train.map((p) => ({ x: [p.x, p.y], y: p.label }));
+  const models = Object.fromEntries(
+    algorithms.map((k) => [k, fit(samples, k, seed)]),
+  ) as Record<Algorithm, Model>;
   const scores = test.map((p) => ({
     ...p,
-    logistic: predict(p.x, p.y),
-    neighbors: neighbors(p.x, p.y),
+    ...(Object.fromEntries(
+      algorithms.map((k) => [k, score(models[k], [p.x, p.y])]),
+    ) as Record<Algorithm, number>),
   }));
-  return {
-    train,
-    scores,
-    predict,
-    neighbors,
-    positiveEdge: b >= 0 ? 0 : 360,
-    boundary: (x: number, threshold: number) =>
-      (Math.log(threshold / (1 - threshold)) - a * x - c) / b,
-  };
+  return { train, test, samples, scores, models };
 }
