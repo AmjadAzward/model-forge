@@ -1,0 +1,9 @@
+**
+!backend/
+!backend/app/
+!backend/app/*.py
+!sdk/
+!sdk/modelforge/
+!sdk/modelforge/*.py
+!pyproject.toml
+!uv.lock
