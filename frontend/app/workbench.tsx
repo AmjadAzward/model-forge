@@ -1,4 +1,5 @@
 "use client";
+import Theme from "./theme";
 import { useEffect, useState, useRef } from "react";
 import {
   LayoutDashboard,
@@ -213,6 +214,7 @@ export default function Workbench() {
       </aside>
       <main>
         <header>
+          <Theme />
           <span>
             {p?.name || "Local workspace"}　 /　 {tab}
           </span>

@@ -1,4 +1,5 @@
 "use client";
+import Theme from "./theme";
 import Diagnostics from "./diagnostics";
 import { useMemo, useState } from "react";
 import { Dices, Layers, Cpu } from "lucide-react";
@@ -13,6 +14,7 @@ export default function Demo() {
   return (
     <div className={styles.demo}>
       <div className={styles.row} style={{ paddingTop: 16 }}>
+        <Theme />
         <button aria-pressed={!cloud} onClick={() => setCloud(false)}>
           Browser lab
         </button>
