@@ -1,4 +1,5 @@
 "use client";
+import Network from "./network";
 import Advisor from "./advisor";
 import Arena from "./arena";
 import Surface from "./surface";
@@ -316,6 +317,7 @@ function Experiment({ reset }: { reset: () => void }) {
           <Arena run={model} kind={kind} t={threshold} />
           <Surface model={classifier} threshold={threshold} />
           <Diagnostics model={model} kind={kind} threshold={threshold} />
+          <Network rows={model.samples} x={x} y={y} />
           <Advisor />
         </div>
         <div>
