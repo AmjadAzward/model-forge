@@ -47,7 +47,7 @@ export default function Diagnostics({
       scores.filter((v, i) => Number(v >= threshold) === model.test[i].label)
         .length * 2;
     const curve = [40, 80, 120, 160, 200].map((x) => {
-      const m = fit(model.samples.slice(0, x), kind);
+      const m = fit(model.samples.slice(0, x), kind, model.seed);
       return { x, y: accuracy(model.test.map((p) => score(m, [p.x, p.y]))) };
     });
     const importance = [0, 1].map((col) => {

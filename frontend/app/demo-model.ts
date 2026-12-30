@@ -37,5 +37,5 @@ export function fitDemo(seed: number, noise: number, pattern = "linear") {
       algorithms.map((k) => [k, score(models[k], [p.x, p.y])]),
     ) as Record<Algorithm, number>),
   }));
-  return { train, test, samples, scores, models };
+  return { seed, train, test, samples, scores, models };
 }
