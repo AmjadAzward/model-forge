@@ -35,6 +35,12 @@ export function Results({
         {e.config.task} · {new Date(e.created).toLocaleString()} ·{" "}
         {fmt(e.duration)} s
       </p>
+      {e.epochs && (
+        <>
+          <h3>Loss history · best epoch {e.best_epoch}</h3>
+          <Table rows={e.epochs} />
+        </>
+      )}
       {e.trials.length > 0 && (
         <>
           <h3>Validation leaderboard · {e.metric}</h3>

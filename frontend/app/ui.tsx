@@ -35,7 +35,13 @@ export async function api(
   if (response.headers.get("content-disposition")) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(await response.blob());
-    link.download = path.startsWith("models") ? "model.skops" : "data.parquet";
+    link.download = response.headers
+      .get("content-disposition")
+      ?.includes("model.zip")
+      ? "model.zip"
+      : path.startsWith("models")
+        ? "model.skops"
+        : "data.parquet";
     link.click();
     return;
   }

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api, url, Code, Table, Row, fmt } from "./ui";
 import Data from "./data";
+import { Studio } from "./studios";
 import Train from "./train";
 import { Results, Release, Endpoint } from "./results";
 const tabs = {
@@ -25,6 +26,8 @@ const tabs = {
   Datasets: Database,
   AutoML: Play,
   Pipelines: Workflow,
+  Forecasting: Activity,
+  Neural: Cpu,
   Jobs: Layers,
   Experiments: FlaskConical,
   Models: Boxes,
@@ -75,7 +78,8 @@ export default function Workbench() {
     select(name);
     error("");
   }
-  const selected=useRef(pid);selected.current=pid;
+  const selected = useRef(pid);
+  selected.current = pid;
   async function refresh() {
     const ps: Row[] = await api("projects");
     setProjects(ps);
@@ -86,7 +90,12 @@ export default function Workbench() {
         id ? await api(k + "?project=" + id) : [],
       ]),
     );
-    if(selected.current && ps.some(x=>x.id===selected.current) && selected.current!==id)return;
+    if (
+      selected.current &&
+      ps.some((x) => x.id === selected.current) &&
+      selected.current !== id
+    )
+      return;
     set(Object.fromEntries(entries));
     sys(await api("system"));
   }
@@ -144,7 +153,16 @@ export default function Workbench() {
         const data = new FormData();
         data.append("file", file);
         data.append("project", p.id);
-        choose((await api("datasets/upload", data)).id);
+        choose(
+          (
+            await api(
+              file.name.toLowerCase().endsWith(".zip")
+                ? "datasets/images"
+                : "datasets/upload",
+              data,
+            )
+          ).id,
+        );
       }
     });
   const calls = monitoring.filter((m) => m.deployment);
@@ -241,14 +259,12 @@ export default function Workbench() {
               <section>
                 <h2>Recent experiments</h2>
                 <Table
-                  rows={experiments
-                    .slice(0, 5)
-                    .map((e) => ({
-                      algorithm: e.name,
-                      task: e.config.task,
-                      seconds: e.duration,
-                      created: new Date(e.created).toLocaleString(),
-                    }))}
+                  rows={experiments.slice(0, 5).map((e) => ({
+                    algorithm: e.name,
+                    task: e.config.task,
+                    seconds: e.duration,
+                    created: new Date(e.created).toLocaleString(),
+                  }))}
                 />
               </section>
             </>
@@ -343,7 +359,7 @@ export default function Workbench() {
                   upload(e.dataTransfer.files);
                 }}
               >
-                Drop or choose files · 8 MiB each
+                Drop or choose tables or class-folder ZIPs · 8 MiB each
                 <input
                   type="file"
                   multiple
@@ -353,7 +369,13 @@ export default function Workbench() {
               <button onClick={sample}>Try synthetic data</button>
             </section>
           )}
-          {["Datasets", "AutoML", "Pipelines"].includes(tab) &&
+          {[
+            "Datasets",
+            "AutoML",
+            "Pipelines",
+            "Forecasting",
+            "Neural",
+          ].includes(tab) &&
             (d ? (
               <>
                 <label>
@@ -366,7 +388,14 @@ export default function Workbench() {
                     ))}
                   </select>
                 </label>
-                {tab === "Datasets" ? (
+                {["Neural", "Forecasting"].includes(tab) ? (
+                  <Studio
+                    key={d.id + tab}
+                    deep={tab === "Neural"}
+                    enabled={!!system?.deep}
+                    {...{ d, act, go }}
+                  />
+                ) : tab === "Datasets" ? (
                   <Data key={d.id} d={d} act={act} go={go} />
                 ) : (
                   <Train
@@ -390,7 +419,10 @@ export default function Workbench() {
                 <div key={j.id}>
                   <div className="line">
                     <b>{j.config.task}</b>
-                    {j.status} · {j.trials.length} trials{" "}
+                    {j.status} ·{" "}
+                    {j.epochs
+                      ? j.epochs.length + " epochs"
+                      : j.trials.length + " trials"}{" "}
                     {j.experiment ? (
                       <button onClick={() => go("Experiments")}>
                         View results
@@ -413,7 +445,7 @@ export default function Workbench() {
                     )}
                   </div>
                   {j.error && <p>{j.error}</p>}
-                  {tab === "Jobs" && <Table rows={j.trials} />}
+                  {tab === "Jobs" && <Table rows={j.epochs || j.trials} />}
                 </div>
               ))}
             </section>
