@@ -3,6 +3,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import psutil
@@ -61,6 +62,9 @@ def execute(id):
         with tempfile.NamedTemporaryFile() as f:
             env = dict(
                 os.environ,
+                PYTHONPATH=str(Path(__file__).resolve().parents[1])
+                + os.pathsep
+                + os.environ.get("PYTHONPATH", ""),
                 FORGE_RESULT=f.name,
                 OMP_NUM_THREADS="1",
                 OPENBLAS_NUM_THREADS="1",
