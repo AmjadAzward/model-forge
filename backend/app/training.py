@@ -101,6 +101,16 @@ def train(df, c, progress):
                 ),
                 davies_bouldin=m.davies_bouldin_score(z, labels),
             )
+        if name == "Birch":
+            # Birch predicts the label of the nearest fitted subcluster.
+            from sklearn.neighbors import KNeighborsClassifier
+
+            predictor = KNeighborsClassifier(n_neighbors=1, algorithm="brute").fit(
+                alg.subcluster_centers_, alg.subcluster_labels_
+            )
+            if not np.array_equal(predictor.predict(z), labels):
+                raise ValueError("Cannot reproduce Birch subcluster predictions")
+            alg = predictor
         return make_pipeline(base, alg), dict(
             name=name, metrics=result, trials=[], test=[]
         )
