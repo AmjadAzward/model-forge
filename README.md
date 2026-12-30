@@ -1,67 +1,173 @@
+<div align="center">
+
+<a href="#quick-start"><img src="docs/assets/banner.svg" alt="ModelForge — From raw data to intelligent models" width="100%" /></a>
+
+[**Quick start**](#quick-start) · [Train your first model](#train-your-first-model) · [Workspace gallery](#workspace-gallery) · [Explore a result](#explore-a-result) · [**API and SDK**](docs/api.md) · [Deployment](docs/deployment.md)
+
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-101936?style=for-the-badge&logo=nextdotjs&logoColor=white)](frontend/app)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](frontend/tsconfig.json)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.170-087A72?style=for-the-badge&logo=fastapi&logoColor=white)](backend/app/main.py)
+
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7-285576?style=for-the-badge&logo=scikitlearn&logoColor=white)](backend/app/algorithms.py)
+[![Optuna](https://img.shields.io/badge/Optuna-5.1-413B8C?style=for-the-badge)](backend/app/training.py)
+[![Optional PyTorch](https://img.shields.io/badge/PyTorch-optional-BB432B?style=for-the-badge&logo=pytorch&logoColor=white)](backend/app/deep.py)
+[![MIT license](https://img.shields.io/badge/License-MIT-087A72?style=for-the-badge)](LICENSE)
+
+</div>
+
 # ModelForge
 
-**From raw data to intelligent models.**
+**ModelForge** is a self-hosted machine learning workspace by [Amjad Azward](https://github.com/AmjadAzward). Upload a dataset, compare models on the same validation folds, and deploy the winner behind a prediction API. The saved model includes the preprocessing steps it learned during training.
 
-ModelForge is a single-user machine learning workspace. Upload tables, inspect quality, compare cross-validated pipelines, then register and serve the selected model on your machine. See [implementation status](STATUS.md) for coverage of the [product specification](info.md).
+The local setup runs on CPU with SQLite. You can try the entire workflow with generated data, inspect each trial, and make a prediction without creating a cloud account.
 
-![ModelForge experiment showing four validation scores and held-out metrics](docs/experiment.png)
+[![ModelForge dashboard with one dataset, one completed experiment, a registered model and an active deployment](docs/assets/dashboard.png)](docs/assets/dashboard.png)
 
-## Start locally
+## Quick start
 
-Use uv, Node.js 24, npm and Make. Python 3.12 is selected by setup. The local profile runs on CPU with SQLite. It has been exercised on an 8 GB Apple silicon Mac.
+Install **uv**, **Node.js 24 with npm**, and **Make**. Setup selects Python 3.12. Cloning this private repository requires GitHub access.
 
 ```sh
+git clone https://github.com/AmjadAzward/model-forge.git
+cd model-forge
 make setup
 make dev
 ```
 
-Open [ModelForge](http://localhost:3000) and choose **Try synthetic data**. Select **Configure AutoML**, leave the target set to **label**, then click **Start training**. Open results from Jobs. Register the model, choose Deploy in Models and click Load example → Predict. Monitoring shows the request and elapsed time. Alternatively run `make train-demo` in a second shell.
+Open [ModelForge on localhost](http://localhost:3000). The [interactive API docs](http://127.0.0.1:8000/docs) and [health check](http://127.0.0.1:8000/api/v1/health) are available once the backend starts.
 
-Run `make deep` before starting the API for optional PyTorch support. For a local Docker stack, copy .env.example to .env, set POSTGRES_PASSWORD and run `make docker-up`. Read the [installation and deployment guide](docs/deployment.md) before use.
+> [!IMPORTANT]
+> The default workspace is for one trusted user. Anyone who can reach an unprotected API can read or delete projects. Keep it on loopback and review [security and data retention](SECURITY.md) before sharing access.
+
+## Train your first model
+
+1. On **Dashboard**, choose **Try synthetic data**. ModelForge generates 300 rows with five features and a binary target named `label`.
+2. In **Datasets**, inspect the histogram and quality warnings. Choose **Configure AutoML** and keep `label` as the target.
+3. Click **Start training**. In **Jobs**, wait for the run to finish and choose **View results**.
+4. Compare the validation scores in **Experiments**. Check the separate held-out metrics, then select **Register model** and give it a name.
+5. In **Models**, choose **Deploy**. In **Deployments**, click **Load example** and **Predict**. Check **Monitoring** for the request and its latency.
+
+Prefer the terminal? With the API running, use `make train-demo` in another shell to create a fresh project, train candidates and print the winning experiment.
+
+## Workspace gallery
+
+Select any screenshot to open it at full size.
+
+| **Dataset profile** | **Visual pipeline** |
+| --- | --- |
+| [![Feature histogram and per-column statistics](docs/assets/profile.png)](docs/assets/profile.png) | [![Connected Dataset, Preprocess, AutoML and Evaluate stages](docs/assets/pipeline.png)](docs/assets/pipeline.png) |
+| Inspect missing values, distributions and possible leakage before choosing inputs. | Configure preprocessing and save a four-stage workflow for another run. |
+| **Experiment results** | **Prediction endpoint** |
+| [![Validation scores and separate test metrics](docs/assets/evaluation.png)](docs/assets/evaluation.png) | [![JSON input and response showing the predicted class and probabilities](docs/assets/prediction.png)](docs/assets/prediction.png) |
+| Compare trial scores, inspect the confusion matrix and review permutation importance. | Edit the example JSON, submit a batch or roll back to the previous model version. |
+
+## Explore a result
+
+The gallery shows a real run on the synthetic sample with seed 42. ModelForge reserved 60 rows for testing and used three-fold cross-validation on the other 240. Each fold fitted its own preprocessing pipeline.
+
+| Candidate | Mean validation accuracy |
+| --- | ---: |
+| **Random forest** | **93.75%** |
+| Decision tree | 92.50% |
+| Logistic regression | 91.25% |
+| Dummy baseline | 50.42% |
+
+The random forest ranked first. After refitting on the 240 training rows, it classified **59 of 60 held-out rows** correctly. Its weighted F1 was **0.98333** and ROC AUC was **0.96778**. These measurements describe this sample only. For your own data, choose a split that reflects how new observations arrive.
+
+<details>
+<summary><strong>Which task and model should I try?</strong></summary>
+
+| Task | Starting point |
+| --- | --- |
+| Classification | Compare logistic regression and a random forest against the dummy baseline. |
+| Regression | Compare Ridge and tree ensembles using a numeric target. |
+| Text classification | Select a text column to fit TF-IDF inside the pipeline. |
+| Clustering | Start with K-Means. DBSCAN and agglomerative clustering support fitting only. |
+| Anomaly detection | Try Isolation Forest, Local Outlier Factor or One-Class SVM. |
+| Forecasting | Compare naive, seasonal, moving-average and lagged Ridge forecasts on a regular series. |
+| Neural networks | Install the optional PyTorch dependencies for a tabular MLP or a small grayscale CNN. |
+
+The [estimator registry](backend/app/algorithms.py) contains 34 scikit-learn entries. See the [workflow guide](docs/workflows.md) for split strategies, supported transformations, image formats and forecasting limits.
+
+</details>
+
+## Make a prediction with Python
+
+Run this with `.venv/bin/python` from the repository root while the API is running. The example creates its own project, trains a classifier and deploys it locally.
+
+```python
+from modelforge import Client
+
+client = Client()
+run = client.seed(train=True)
+model = client.request("models/register", {
+    "experiment": run["id"],
+    "name": "sample-classifier",
+})
+endpoint = client.request("deployments", {"model": model["id"]})
+rows = [{"a": 0, "b": 1, "c": 0, "d": 1, "e": 0}]
+print(client.predict(endpoint["id"], rows))
+```
+
+The [API guide](docs/api.md) covers uploading your own data, checking jobs, calling endpoints with cURL and exporting models.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI[Next.js] --> API[FastAPI]
-  SDK[Python client and CLI] --> API
+  UI[Next.js workspace] --> API[FastAPI]
+  SDK[Python SDK and CLI] --> API
   API --> DB[(SQLite or PostgreSQL)]
   API --> Q[Local executor or Redis and Celery]
-  Q --> W[CPU training subprocess]
+  Q --> W[CPU training worker]
   W --> DB
   W --> F[(Parquet and model files)]
   F --> API
   API --> P[Prediction and monitoring]
 ```
 
-| Directory | Contents |
+| Layer | Implementation |
 | --- | --- |
-| frontend/app | TypeScript workspace, React Flow graph, charts and studio controls |
-| backend/app | Persistence, profiling, training, forecasting, inference and monitoring |
-| backend/tests | Data processing, engine and API integration tests |
-| sdk/modelforge | Python client and CLI |
-| docs | Workflows, hosting, API recipes and a browser screenshot |
-| .github/workflows | Checks for the lightweight app and Compose stack |
+| [Web workspace](frontend/app) | Next.js App Router, React, TypeScript, React Flow and Recharts |
+| [API and storage](backend/app) | FastAPI, SQLAlchemy, SQLite or PostgreSQL, pandas and PyArrow |
+| [Training](backend/app/training.py) | scikit-learn pipelines, Optuna trials and optional CPU PyTorch |
+| [Serving](backend/app/serving.py) | Versioned models, integrity checks, batch predictions and rollback |
+| [Automation](sdk/modelforge) | Python client, CLI and [GitHub Actions](.github/workflows/ci.yml) |
 
-## Model families
+## Setup options and testing
 
-- Classification and regression include dummy baselines, linear models, trees, forests, boosting, nearest neighbors, support vector machines and MLPs. Text features use TF-IDF.
-- Clustering includes K-Means, MiniBatch K-Means, DBSCAN, agglomerative clustering, Gaussian mixtures and Birch. Anomaly detection includes Isolation Forest, Local Outlier Factor and One-Class SVM.
-- Forecasting compares naive, seasonal, moving average and lagged Ridge models. Optional PyTorch training supports a tabular MLP and a small grayscale CNN.
-- The [algorithm endpoint](http://127.0.0.1:8000/api/v1/algorithms) lists the scikit-learn registry. Serving requires a compatible saved estimator.
+| Command | Purpose |
+| --- | --- |
+| `make setup` | Install the lightweight Python and frontend dependencies from lockfiles. |
+| `make deep` | Add PyTorch and Pillow before starting the API. |
+| `make dev` | Start the local web app and API. |
+| `make seed` / `make train-demo` | Create a synthetic dataset or run the full training example against the running API. |
+| `make test` | Run Python linting, formatting checks, tests and TypeScript checks. |
+| `make build` | Build the production frontend. |
+| `make browser` | Test the running app with Chromium. See [test setup](CONTRIBUTING.md). |
 
-## Measured example
+<details>
+<summary><strong>Run the Docker Compose stack</strong></summary>
 
-On 300 synthetic binary classification rows generated with scikit-learn and seed 42, four default candidates used three-fold cross-validation on 240 rows. Random forest ranked first with 93.75% mean validation accuracy. It classified 59 of 60 held-out rows correctly. The weighted F1 was 0.98333 and ROC AUC was 0.96778. These results describe this synthetic example only.
+Copy `.env.example` to `.env` and set a unique alphanumeric `POSTGRES_PASSWORD`. Keep this file private.
 
-## Guides
+```sh
+make docker-up
+docker compose logs -f api worker
+```
 
-- [Data preparation, AutoML, pipelines, neural models and monitoring](docs/workflows.md)
-- [REST, Python, CLI and artifact formats](docs/api.md)
-- [Manual installation, Docker, configuration and troubleshooting](docs/deployment.md)
-- [Security and retention](SECURITY.md)
-- [Development and tests](CONTRIBUTING.md)
+Once the API and worker are ready, run `docker compose exec api modelforge train-demo` in another terminal. Use `make docker-down` to stop the services. Named volumes retain the database and model files. This profile uses PostgreSQL, Redis and Celery and excludes PyTorch.
+
+</details>
+
+## Documentation and roadmap
+
+- [Workflow guide](docs/workflows.md) covers supported input formats, preprocessing, model evaluation and drift checks.
+- [Deployment guide](docs/deployment.md) covers manual installation, environment variables and troubleshooting.
+- [Implementation status](STATUS.md) tracks verified features and remaining work, including multi-user authorization, SHAP, LIME, MLflow, ONNX and GPU training.
+- [Contributing](CONTRIBUTING.md) explains how to run checks and submit changes.
 
 ## License
 
-Original code by Amjad Azward is released under the [MIT License](LICENSE). The GitHub repository is private. Third-party packages retain their own licenses. The built-in demo is generated locally with sklearn.datasets.make_classification. No external dataset is bundled.
+ModelForge is released under the [MIT License](LICENSE). See [dependency versions and licenses](docs/dependencies.md) for third-party notices and sample data provenance.
