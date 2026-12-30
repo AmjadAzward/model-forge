@@ -28,8 +28,8 @@ jobs:
           export PYTHONPATH=backend
           .venv/bin/uvicorn app.main:app &
           npm --prefix frontend start &
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8000/api/v1/health
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000 > /dev/null
+          curl --retry 30 --retry-all-errors --retry-delay 1 -fsS http://localhost:8000/api/v1/health
+          curl --retry 30 --retry-all-errors --retry-delay 1 -fsS http://localhost:3000 > /dev/null
           make browser
   compose:
     runs-on: ubuntu-latest
@@ -39,8 +39,9 @@ jobs:
       - name: Validate container deployment and train across the queue
         run: |
           export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          trap 'docker compose ps -a; docker compose logs --tail 60 api worker' ERR
           docker compose config --quiet
           docker compose up -d --build
-          curl --retry 60 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/api/v1/health
+          curl --retry 60 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8000/api/v1/health
           timeout 200 docker compose exec -T api modelforge train-demo
-          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000 > /dev/null
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:3000 > /dev/null
