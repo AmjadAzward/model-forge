@@ -1,0 +1,108 @@
+.demo {
+  max-width: 1120px;
+  margin: auto;
+  padding: 0 4% 44px;
+  font-size: 14px;
+}
+.bar,
+.row,
+.bar span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar {
+  padding: 22px 0;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  border-bottom: 1px solid #d5dfe8;
+}
+.bar span,
+.row span {
+  margin-left: auto;
+  color: #566380;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.intro {
+  margin: 35px 0 22px;
+}
+.intro small {
+  color: #08796c;
+  letter-spacing: 2px;
+}
+.intro h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.intro p {
+  margin: 8px 0;
+  font-size: 16px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.layout section {
+  margin: 0 0 18px;
+}
+.layout section > svg {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  margin: 18px 0;
+  border-radius: 10px;
+}
+.layout label {
+  margin: 24px 0 15px;
+  text-transform: none;
+}
+.layout input {
+  accent-color: #08796c;
+  padding: 0;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.layout output {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.layout strong {
+  font-size: 46px;
+  letter-spacing: -2px;
+  color: #08796c;
+}
+.layout button {
+  background: #202958;
+  color: white;
+  padding: 11px 18px;
+  margin-top: 6px;
+}
+.layout button:hover {
+  background: #08796c;
+}
+.layout p svg {
+  vertical-align: middle;
+}
+@media (max-width: 760px) {
+  .layout {
+    display: block;
+  }
+  .row {
+    flex-wrap: wrap;
+  }
+  .layout section {
+    padding: 16px;
+  }
+  .bar {
+    font-size: 18px;
+  }
+  .bar span {
+    font-size: 12px;
+  }
+}
