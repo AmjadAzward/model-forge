@@ -26,15 +26,25 @@ The local setup runs on CPU with SQLite. You can try the entire workflow with ge
 
 ## Try the browser demo
 
-[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Compare logistic regression, nine nearest neighbors, a decision tree, a random forest and a linear SVM on 200 synthetic training points. Click the plot to score a new point, or adjust the class 1 threshold to see how the decision boundary moves.
+[Open the ModelForge classification lab](https://model-forge-three.vercel.app/lab). Compare logistic regression, nine nearest neighbors, a decision tree, a random forest and a linear SVM on 200 synthetic training points. Click the plot to score a new point, or adjust the class 1 threshold to see how the decision boundary moves.
 
 The confusion matrix covers 50 separate test points. Select a nonempty cell to locate an example on the plot. Export the CSV to inspect all five scores, labels and predictions. Repeatedly adjusting the threshold using these same examples can bias your accuracy estimate.
 
 The browser lab computes the ROC curve, learning curve and permutation importance locally. The learning curve uses nested training subsets and the same test rows. The SVM score is a sigmoid transform of the margin and is uncalibrated.
 
+### Try a visual experiment
+
+1. Select **Circle**, then compare the forest and logistic regression in **Model arena**. Red dots mark test errors.
+2. Choose **Draw 1** and click in the outer region. Up to 100 added examples train all five classifiers. Use **Undo** or **Clear** to remove them. The synthetic test rows stay separate.
+3. Drag the 3D surface. Switch to **Predict** and click the plot. The **Explain this point** card decomposes the class 1 score into its training average and exact two-input interventional SHAP contributions.
+4. Move the epoch slider under **Neural network** to train a separate six-unit hidden layer and inspect its activations. This teaching model runs locally in JavaScript.
+5. Download a PDF evaluation or test predictions in CSV. The **Dataset assistant** can check a separate CSV on your device and recommend a model with three-fold validation. It uses deterministic rules and measurements.
+
 ### Private cloud workspace
 
-Choose **Cloud workspace** on the live site and enter the owner key. Upload a numeric CSV with headers, 1–16 feature columns and a final 0/1 target column. Use 40–1,000 rows and files under 230 KB. Choose an algorithm and click **Train and save**. Use **Load saved models** to reopen a classifier and predict new rows. The hosted service uses an 80/20 seeded split and standardizes features using the training partition.
+Open [Cloud workspace](https://model-forge-three.vercel.app/cloud) with your owner or member key. Upload a numeric CSV with headers, 1–16 feature columns and a final 0/1 target column. Use 40–1,000 rows and files under 230 KB. Choose an algorithm and click **Train and save**. Use **Load saved models** to reopen a classifier and predict new rows. The hosted service uses an 80/20 seeded split and standardizes features using the training partition.
+
+Members have separate libraries. Use **Share evaluation** to publish a summary by link, or download a private PDF. Read [account and sharing instructions](docs/api.md#membership-and-result-pages).
 
 The [Vercel API](docs/api.md#vercel-cloud-api) supports these five classifiers. For the full Python AutoML engine, persistent experiment history, GPU capability detection and local workers, use the setup below.
 
@@ -179,7 +189,7 @@ Once the API and worker are ready, run `docker compose exec api modelforge train
 
 - [Workflow guide](docs/workflows.md) covers supported input formats, preprocessing, model evaluation and drift checks.
 - [Deployment guide](docs/deployment.md) covers manual installation, environment variables and troubleshooting.
-- [Implementation status](STATUS.md) tracks verified features and remaining work, including multi-user authorization, SHAP, LIME, MLflow, ONNX and GPU training.
+- [Implementation status](STATUS.md) tracks verified features and remaining work, including Python service user accounts, general-purpose SHAP, LIME, MLflow, ONNX and GPU training.
 - [Contributing](CONTRIBUTING.md) explains how to run checks and submit changes.
 
 ## License

@@ -1,6 +1,6 @@
 # Implementation status
 
-ModelForge is a working single-user CPU application. [info.md](info.md) describes the broader target. This release covers part of that specification. It is intended for local experimentation on trusted data.
+The local Python workspace is a single-user CPU application. The separate hosted workspace uses owner-issued member keys. [info.md](info.md) describes the broader target. This release covers part of that specification. It is intended for local experimentation on trusted data.
 
 ## Verification on 30 December 2026
 
@@ -17,15 +17,15 @@ ModelForge is a working single-user CPU application. [info.md](info.md) describe
 
 | Area | Working scope | Remaining work |
 | --- | --- | --- |
-| Foundation | Local projects, search, rename, archive, settings copy, SQLite, activity through job records | Multi-user authorization, normalized schema, incremental migrations, project config export |
+| Foundation | Local projects, search, rename, archive, settings copy, SQLite, activity through job records | Python service multi-user authorization, normalized schema, incremental migrations, project config export |
 | Data | Six tabular formats, normalized file versions, paged preview, distribution plots, correlation data, warnings and report download | Advanced plots, larger-than-memory streaming, database and cloud imports |
 | Features | Imputation, scaling, encoding, variance filter, quadratic features, PCA, class weighting, TF-IDF | Custom feature expressions, resampling, extensive outlier controls and lineage |
 | Training | Classification, regression, clustering, anomaly detection, seeded TPE and random search, time and RSS checks, retry and cancellation | Grid search, pruning, custom search spaces, external boosting libraries and hard sandboxing |
 | Pipelines | Editable React Flow positions and connections, save, reload and execute a validated four-stage chain | Branching graphs, arbitrary node types, node-level execution telemetry and visual import/export |
-| Explainability | Permutation importance and held-out group comparisons | SHAP, LIME, PDP and extended fairness diagnostics |
+| Explainability | Permutation importance, held-out group comparisons and exact two-feature SHAP in the browser lab | General-purpose SHAP, LIME, PDP and extended fairness diagnostics |
 | Registry | Automatic experiment records, manual model registration, versioning, endpoint replacement and rollback, skops and neural exports | MLflow integration, ONNX, S3, model caching and enforcement of approval gates |
 | Monitoring | Successful and failed inference events, mean latency, numeric and categorical drift against uploaded versions | Prediction-distribution history, alerts, delayed ground truth and retraining workflow |
-| Developer tools | OpenAPI playground, CLI, SDK, docs, Make targets, CI configuration | Dedicated code editor, rich request generator, separate marketing site, full route and design-system coverage |
+| Developer tools | OpenAPI playground, CLI, SDK, docs, Make targets, CI configuration | Dedicated code editor, rich request generator, full route and design-system coverage |
 | Hosting | Local CPU mode, Docker and optional server dependencies | Public hosting, hardened demo service, user isolation and GPU profile |
 
 ## Advanced modules
@@ -46,3 +46,8 @@ Use one API process for local mode. Metadata and dashboard queries currently loa
 ## Container verification
 
 [GitHub Actions run 52670373269](https://github.com/AmjadAzward/model-forge/actions/runs/52670373269) passed both Linux jobs at code revision 4c5ff1b. The Compose check built the images, started PostgreSQL, Redis, Celery, FastAPI and Next.js, checked API health, ran a real training demo through the queue and fetched the web page. The separate lightweight job ran setup, tests, production build and the Chromium workflow. Docker was unavailable locally on macOS. GitHub reported an action runtime deprecation warning and ran the affected actions on Node 24.
+
+
+## Hosted lab verification
+
+Production browser checks at 390 and 1280 pixels covered the landing page, drawing, undo, model arena, neural and surface controls, local CSV recommendations, SHAP score reconstruction and single-page PDF parsing. An integration check created a temporary member, verified owner/member library separation, published and removed a synthetic evaluation page, deleted its model and verified revoked access. No OAuth provider, hosted Python training cluster or external AI service is required for these features.
