@@ -14,3 +14,4 @@ artifacts/
 frontend/next-env.d.ts
 frontend/test-results/
 *.egg-info/
+.vercel/
