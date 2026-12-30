@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from .store import db, meta, get, listing
 from .workspace import router
+from .graphs import router as graphs
 from .serving import router as serving
 from .worker import recover
 
@@ -57,6 +58,7 @@ async def invalid(request, exc):
 
 prefix = "/api/v1"
 app.include_router(router, prefix=prefix)
+app.include_router(graphs, prefix=prefix)
 app.include_router(serving, prefix=prefix)
 
 
