@@ -1,4 +1,5 @@
 "use client";
+import Arena from "./arena";
 import Surface from "./surface";
 import Theme from "./theme";
 import Diagnostics from "./diagnostics";
@@ -311,6 +312,7 @@ function Experiment({ reset }: { reset: () => void }) {
             </table>
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
+          <Arena run={model} kind={kind} t={threshold} />
           <Surface model={classifier} threshold={threshold} />
           <Diagnostics model={model} kind={kind} threshold={threshold} />
         </div>
