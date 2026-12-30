@@ -13,3 +13,4 @@ artifacts/
 .DS_Store
 frontend/next-env.d.ts
 frontend/test-results/
+*.egg-info/
