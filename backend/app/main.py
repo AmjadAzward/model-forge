@@ -10,12 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .analysis import router as analysis
+from .forecast import router as forecast
 from .graphs import router as graphs
 from .serving import router as serving
 from .store import db, get, listing, meta
+from .vision import router as vision
 from .worker import recover
 from .workspace import router
-from .forecast import router as forecast
 
 
 @asynccontextmanager
@@ -65,6 +66,7 @@ async def invalid(request, exc):
 
 prefix = "/api/v1"
 app.include_router(router, prefix=prefix)
+app.include_router(vision, prefix=prefix)
 app.include_router(forecast, prefix=prefix)
 app.include_router(analysis, prefix=prefix)
 app.include_router(graphs, prefix=prefix)

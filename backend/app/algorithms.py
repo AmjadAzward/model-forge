@@ -107,6 +107,16 @@ class Config(BaseModel):
     folds: int = Field(3, ge=2, le=8)
     trials: int = Field(4, ge=1, le=30)
     seconds: int = Field(120, ge=10, le=900)
+    network: Literal["none", "mlp", "cnn"] = "none"
+    activation: Literal["ReLU", "GELU", "LeakyReLU", "Tanh", "Sigmoid"] = "ReLU"
+    optimizer: Literal["Adam", "AdamW", "RMSprop", "SGD"] = "Adam"
+    lr: float = Field(0.001, gt=0, le=1)
+    dropout: float = Field(0.1, ge=0, lt=1)
+    hidden: int = Field(32, ge=2, le=512)
+    epochs: int = Field(10, ge=1, le=200)
+    batch: int = Field(32, ge=1, le=512)
+    patience: int = Field(4, ge=1, le=50)
+    flip: bool = False
     search: Literal["tpe", "random"] = "tpe"
 
 

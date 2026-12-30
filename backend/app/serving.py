@@ -2,7 +2,7 @@ import time
 
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
 from skops.io import loads
 
@@ -42,6 +42,10 @@ def experiment(model):
 
 
 def load(exp):
+    if exp["file"].endswith(".zip"):
+        from .deep import Predictor
+
+        return Predictor(Config(**exp["config"]), exp, checked(exp))
     return loads(checked(exp), trusted=["numpy.dtype", "sklearn.tree._tree.Tree"])
 
 
@@ -52,7 +56,11 @@ def export(id: str):
     return Response(
         checked(exp),
         media_type="application/octet-stream",
-        headers={"Content-Disposition": "attachment; filename=model.skops"},
+        headers={
+            "Content-Disposition": "attachment; filename=model.zip"
+            if exp["file"].endswith(".zip")
+            else "attachment; filename=model.skops"
+        },
     )
 
 
@@ -164,3 +172,18 @@ def predict(id: str, batch: Batch):
             count=len(batch.rows),
         )
     return dict(**result, latency_ms=ms, request=event["id"], model=d["model"])
+
+
+@router.post("/deployments/{id}/predict/image")
+def predict_image(id: str, file: UploadFile):
+    from .data import LIMIT
+    from .vision import image, pixels
+
+    raw = file.file.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise HTTPException(413, "Image too large")
+    try:
+        row = dict(zip(pixels, image(raw).tolist()))
+    except Exception as exc:
+        raise HTTPException(422, "Invalid image or missing imaging extra") from exc
+    return predict(id, Batch(rows=[row]))

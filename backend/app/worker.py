@@ -24,22 +24,24 @@ def run(id: str):
         job = get("jobs", id)
         c = Config(**job["config"])
         data = frame(get("datasets", c.dataset))
-        model, report = train(data, c, lambda trials: update("jobs", id, trials=trials))
-        x, _ = inputs(data, c)
-        blob = artifact(dumps(model), ".skops")
+        if c.network != "none":
+            from .deep import fit
+
+            content, report = fit(
+                data, c, lambda history: update("jobs", id, epochs=history)
+            )
+            blob = artifact(content, ".zip")
+        else:
+            model, report = train(
+                data, c, lambda trials: update("jobs", id, trials=trials)
+            )
+            x, _ = inputs(data, c)
+            report.update(features=list(x), predictable=hasattr(model, "predict"))
+            blob = artifact(dumps(model), ".skops")
         with open(os.environ["FORGE_RESULT"], "w") as out:
             import json
 
-            json.dump(
-                dict(
-                    **report,
-                    **blob,
-                    features=list(x),
-                    predictable=hasattr(model, "predict"),
-                ),
-                out,
-                allow_nan=False,
-            )
+            json.dump({**report, **blob}, out, allow_nan=False)
     except Exception as exc:
         update("jobs", id, error=str(exc)[:300])
         sys.exit(1)

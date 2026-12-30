@@ -18,12 +18,16 @@ router = APIRouter()
 
 @router.get("/system")
 def system():
+    import importlib.util
+
+    deep = importlib.util.find_spec("torch") is not None
     return dict(
         platform=platform.platform(),
         cpu=platform.machine(),
         cores=psutil.cpu_count(),
         available_mb=psutil.virtual_memory().available // 2**20,
         device="cpu",
+        deep=deep,
         gpu="unverified",
         workers=int(os.getenv("FORGE_WORKERS", "1")),
         memory_limit_mb=int(os.getenv("FORGE_MEMORY_MB", "1500")),
