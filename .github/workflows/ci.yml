@@ -1,0 +1,46 @@
+name: ModelForge
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: make setup
+      - run: make test
+      - run: make build
+      - run: cd frontend && npx playwright install --with-deps chromium
+      - name: Browser and prediction smoke test
+        run: |
+          export PYTHONPATH=backend
+          .venv/bin/uvicorn app.main:app &
+          npm --prefix frontend start &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:8000/api/v1/health
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000 > /dev/null
+          make browser
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate container deployment and train across the queue
+        run: |
+          export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          docker compose config --quiet
+          docker compose up -d --build
+          curl --retry 60 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/api/v1/health
+          timeout 200 docker compose exec -T api modelforge train-demo
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000 > /dev/null
