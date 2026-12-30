@@ -40,7 +40,7 @@ def experiment(model):
 
 
 def load(exp):
-    return loads(checked(exp))
+    return loads(checked(exp), trusted=["numpy.dtype", "sklearn.tree._tree.Tree"])
 
 
 @router.post("/models/{id}/export")
