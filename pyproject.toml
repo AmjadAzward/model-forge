@@ -21,3 +21,6 @@ packages=["modelforge"]
 
 [project.scripts]
 modelforge="modelforge:cli"
+
+[project.optional-dependencies]
+deep=["torch>=2.6,<3","pillow>=11"]
