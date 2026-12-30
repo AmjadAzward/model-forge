@@ -4,7 +4,6 @@ from zipfile import ZipFile
 import numpy as np
 import pandas as pd
 import pytest
-
 from app.algorithms import Config
 from app.forecast import forecast
 from app.vision import images
@@ -25,9 +24,8 @@ def test_traversal():
 @pytest.mark.parametrize("network", ["cnn", "mlp"])
 def test_checkpoint(network):
     pytest.importorskip("torch")
-    from PIL import Image
-
     from app.deep import Predictor, fit
+    from PIL import Image
 
     if network == "cnn":
         buf = BytesIO()
