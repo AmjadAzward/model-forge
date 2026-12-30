@@ -26,7 +26,9 @@ The local setup runs on CPU with SQLite. You can try the entire workflow with ge
 
 ## Try the browser demo
 
-[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Change the label noise to retrain logistic regression on 200 synthetic points, then click the plot to predict a class. The accuracy panel scores 50 separate test points.
+[Open the ModelForge classification lab](https://model-forge-three.vercel.app/). Compare logistic regression and nine nearest neighbors on 200 synthetic training points. Click the plot to score a new point, or adjust the class 1 threshold to see how the decision boundary moves.
+
+The confusion matrix covers 50 separate test points. Select a nonempty cell to locate an example on the plot. Export the CSV to inspect both scores, labels and predictions. Repeatedly adjusting the threshold using these same examples can bias your accuracy estimate.
 
 The Vercel demo runs in your browser without an account or API. For file uploads, AutoML, saved experiments and prediction endpoints, run the full workspace below.
 
