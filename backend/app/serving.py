@@ -46,7 +46,26 @@ def load(exp):
         from .deep import Predictor
 
         return Predictor(Config(**exp["config"]), exp, checked(exp))
-    return loads(checked(exp), trusted=["numpy.dtype", "sklearn.tree._tree.Tree"])
+    # Only locally trained artifacts may enter this path. Never infer trust from the archive.
+    trusted = ["numpy.dtype", "sklearn.tree._tree.Tree"]
+    if exp["name"].startswith("HistGradientBoosting"):
+        trusted.append(
+            "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"
+        )
+    if exp["name"] in {
+        "KNeighborsClassifier",
+        "KNeighborsRegressor",
+        "LocalOutlierFactor",
+    }:
+        trusted.extend(
+            [
+                "sklearn.metrics._dist_metrics.EuclideanDistance64",
+                "sklearn.neighbors._kd_tree.KDTree",
+            ]
+        )
+    if exp["name"] in {"MLPClassifier", "MLPRegressor"}:
+        trusted.append("sklearn.neural_network._stochastic_optimizers.AdamOptimizer")
+    return loads(checked(exp), trusted=trusted)
 
 
 @router.post("/models/{id}/export")
