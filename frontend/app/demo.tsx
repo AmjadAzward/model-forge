@@ -14,13 +14,18 @@ import { algorithms, names, score, type Algorithm } from "./classifiers";
 import Cloud from "./cloud";
 import styles from "./demo.module.css";
 
-export default function Demo() {
-  const [cloud, setCloud] = useState(false);
+export default function Demo({
+  initialCloud = false,
+}: {
+  initialCloud?: boolean;
+}) {
+  const [cloud, setCloud] = useState(initialCloud);
   const [revision, restart] = useState(0);
   return (
     <div className={styles.demo}>
       <div className={styles.row} style={{ paddingTop: 16 }}>
         <Theme />
+        <a href="/">ModelForge</a>
         <button aria-pressed={!cloud} onClick={() => setCloud(false)}>
           Browser lab
         </button>

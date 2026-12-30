@@ -59,7 +59,7 @@ export default function Network({
     );
   }
   return (
-    <section>
+    <section id="network">
       <h2>Neural network</h2>
       <p>
         A separate 2 → 6 → 1 network learns from the same training points. Move

@@ -1,0 +1,152 @@
+.home {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 86% 30%, #193858, transparent 54%), #0d162f;
+  color: #f4f6ff;
+  padding: 0 max(5%, calc((100% - 1120px) / 2)) 56px;
+}
+.nav,
+.plot > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav {
+  height: 90px;
+  font-weight: 750;
+  font-size: 22px;
+  border-bottom: 1px solid #ffffff20;
+}
+.nav a,
+.cards a {
+  color: #c6d2ed;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav a:first-of-type {
+  margin-left: auto;
+}
+.nav a:hover {
+  color: #74ebd3;
+}
+.hero,
+.cards {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  padding: 70px 0;
+}
+.hero h1 {
+  font-size: clamp(46px, 6vw, 82px);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  margin: 24px 0;
+}
+.hero em,
+.home small,
+.plot span {
+  color: #76ebd1;
+  font-style: normal;
+}
+.home small {
+  font-size: 12px;
+}
+.hero p {
+  font-size: 18px;
+  line-height: 1.65;
+  color: #becbe3;
+  max-width: 440px;
+}
+.cta {
+  display: inline-flex;
+  gap: 24px;
+  align-items: center;
+  padding: 15px 22px;
+  background: #7cecd5;
+  border-radius: 9px;
+  text-decoration: none;
+  color: #13213b;
+  font-weight: 700;
+  margin: 14px 0;
+}
+.plot,
+.cards a {
+  background: #12213d;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  padding: 22px;
+}
+.plot svg {
+  display: block;
+  margin: 16px 0;
+  width: 100%;
+  border-radius: 10px;
+}
+.plot span {
+  margin-left: auto;
+}
+.plot button {
+  background: #223454;
+  color: white;
+  border-color: #43516e;
+  flex: 1;
+  justify-content: center;
+}
+.plot button[aria-pressed="true"] {
+  background: #78e6cd;
+  color: #102034;
+}
+.plot p {
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.cards {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 0;
+  align-items: stretch;
+}
+.cards h2 {
+  color: white;
+  margin: 8px 0;
+}
+.cards svg {
+  color: #76ebd1;
+}
+.cards a:hover {
+  border-color: #76ebd1;
+}
+@media (max-width: 800px) {
+  .hero,
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .hero {
+    padding: 36px 0;
+  }
+  .nav {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .nav a {
+    font-size: 12px;
+  }
+  .nav a:first-of-type {
+    display: none;
+  }
+  .nav a:last-child {
+    margin-left: auto;
+  }
+  .plot {
+    padding: 12px;
+  }
+  .plot > div {
+    gap: 5px;
+  }
+  .plot button {
+    padding: 9px 5px;
+  }
+}
