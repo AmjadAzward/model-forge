@@ -22,6 +22,11 @@ export default function Demo() {
     predicted: Number((knn ? p.neighbors : p.logistic) >= threshold),
   }));
   const correct = results.filter((p) => p.predicted === p.label).length;
+  const tp = results.filter((p) => p.label === 1 && p.predicted === 1).length;
+  const positives = results.filter((p) => p.label === 1).length;
+  const called = results.filter((p) => p.predicted === 1).length;
+  const metric = (n: number, d: number) =>
+    d ? ((100 * n) / d).toFixed(1) + "%" : "—";
   const grid = useMemo(
     () =>
       knn
@@ -260,6 +265,23 @@ export default function Demo() {
             <h2>Test accuracy</h2>
             <strong>{correct * 2}%</strong>
             {correct} of 50 held-out points classified correctly.
+            <p>
+              Class 1 precision <output>{metric(tp, called)}</output>
+            </p>
+            <p>
+              Class 1 recall <output>{metric(tp, positives)}</output>
+            </p>
+            <p>
+              Class 1 F1 <output>{metric(2 * tp, positives + called)}</output>
+            </p>
+            <details>
+              <summary>How to read these scores</summary>
+              <p>
+                Precision measures how often a class 1 prediction is right.
+                Recall measures how many actual class 1 points were found. F1 is
+                their harmonic mean. A dash means the score is undefined.
+              </p>
+            </details>
           </section>
           <section>
             <h2>Model comparison</h2>
