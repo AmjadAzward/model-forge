@@ -60,7 +60,7 @@ POST /models/{id}/export checks the digest and loads the model before returning 
 
 ## Vercel cloud API
 
-The browser lab and private cloud workspace are separate from the Python service. The Vercel project uses a private Blob store and a production-only FORGE_CLOUD_KEY. Never include this key in a NEXT_PUBLIC variable, URL, screenshot or commit. The UI keeps the entered key in memory. A key holder controls all models. This is a single-owner service.
+The browser lab and private cloud workspace are separate from the Python service. The Vercel project uses a private Blob store and a production-only FORGE_CLOUD_KEY. Never include this key in a NEXT_PUBLIC variable, URL, screenshot or commit. The UI keeps the entered key in memory. Each credential controls one private model library. The owner can issue and revoke member keys. The cloud service uses bearer keys without password recovery or third-party sign-in.
 
 Send the key as X-API-Key to /api/cloud on the Vercel origin. GET lists up to 1,000 model IDs. POST accepts these JSON objects.
 
@@ -71,4 +71,15 @@ Send the key as X-API-Key to /api/cloud on the Vercel origin. GET lists up to 1,
 | Predict | `{"id":"MODEL_ID","values":[1,2]}` with numbers in the original column order |
 | Delete | `{"id":"MODEL_ID","action":"delete"}` |
 
-Allowed algorithm identifiers are logistic, neighbors, tree, forest and svm. The API limits JSON text to 250,000 characters. Models include scaling parameters, field names and test counts. Nearest-neighbor models retain standardized training records and labels, which may be reversible. Use non-sensitive data only. Delete models explicitly when finished. Private Blob storage and serverless calls count toward provider quotas. The cloud workspace does not provide multi-user separation, long-running background training or the Python registry.
+Allowed algorithm identifiers are logistic, neighbors, tree, forest and svm. The API limits JSON text to 250,000 characters. Models include scaling parameters, field names and test counts. Nearest-neighbor models retain standardized training records and labels, which may be reversible. Use non-sensitive data only. Delete models explicitly when finished. Private Blob storage and serverless calls count toward provider quotas. The cloud workspace does not provide long-running background training or the Python registry.
+
+
+### Membership and result pages
+
+In [Cloud workspace](https://model-forge-three.vercel.app/cloud), enter the owner key and expand **Manage member accounts**. Choose a name and issue a key. Store the key securely when it appears. Someone with that credential can read, publish or delete models in its workspace. Clearing the key or leaving the page removes it from the UI. Never put keys in URLs.
+
+The owner can POST to /api/accounts with the same X-API-Key header. Send an action of `create` with a name to receive an ID and one-time key, `list` to see member IDs, or `revoke` with an ID to invalidate access. Revocation retains the private objects and existing public reports. Remove published reports and stored models before revoking a member if you want them deleted too.
+
+For an active model, expand **Share evaluation** and select **Publish results**. Share the resulting link only with intended viewers. Anyone with the URL can see the algorithm, feature count, held-out counts and accuracy. This page omits names, inputs, training data, model weights and inference access. Choose **Unpublish** to disable the page. Republishing reuses the URL. Deleting the model also unpublishes it.
+
+The equivalent POST actions on /api/cloud are `publish` and `unpublish`, each with the model ID in the id field. PDF downloads run in the browser and do not publish results.
