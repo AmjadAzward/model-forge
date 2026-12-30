@@ -18,9 +18,15 @@ router = APIRouter()
 
 @router.get("/system")
 def system():
-    import importlib.util
+    deep = cuda = mps = False
+    try:
+        import torch
 
-    deep = importlib.util.find_spec("torch") is not None
+        deep = True
+        cuda = torch.cuda.is_available()
+        mps = torch.backends.mps.is_available()
+    except (ImportError, OSError):
+        pass
     return dict(
         platform=platform.platform(),
         cpu=platform.machine(),
@@ -28,7 +34,9 @@ def system():
         available_mb=psutil.virtual_memory().available // 2**20,
         device="cpu",
         deep=deep,
-        gpu="unverified",
+        gpu=cuda or mps,
+        cuda=cuda,
+        mps=mps,
         workers=int(os.getenv("FORGE_WORKERS", "1")),
         memory_limit_mb=int(os.getenv("FORGE_MEMORY_MB", "1500")),
     )
