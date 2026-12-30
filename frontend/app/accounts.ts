@@ -19,7 +19,7 @@ export async function scope(req: Request) {
     useCache: false,
   });
   if (!account?.stream) return null;
-  await account.stream.cancel();
+  await new Response(account.stream).text();
   return "members/" + id + "/";
 }
 export async function accounts(req: Request) {
