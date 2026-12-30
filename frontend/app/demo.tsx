@@ -5,6 +5,11 @@ import { fitDemo } from "./demo-model";
 import styles from "./demo.module.css";
 
 export default function Demo() {
+  const [revision, restart] = useState(0);
+  return <Experiment key={revision} reset={() => restart((n) => n + 1)} />;
+}
+
+function Experiment({ reset }: { reset: () => void }) {
   const [seed, setSeed] = useState(42),
     [noise, setNoise] = useState(1),
     [x, setX] = useState(0.35),
@@ -209,7 +214,8 @@ export default function Demo() {
             {slider("Class 1 threshold", threshold, setThreshold, 0.05, 0.95)}
             <button onClick={() => setSeed((s) => s + 1)}>
               <Dices size={17} /> Train on new data
-            </button>
+            </button>{" "}
+            <button onClick={reset}>Reset experiment</button>
           </section>
           <section>
             <h2>Confusion matrix</h2>
