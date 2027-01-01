@@ -69,6 +69,7 @@ Send the key as X-API-Key to /api/cloud on the Vercel origin. GET lists up to 1,
 | Train | `{"algorithm":"forest","csv":"...CSV text including header..." }` |
 | Inspect | `{"id":"MODEL_ID"}` |
 | Predict | `{"id":"MODEL_ID","values":[1,2]}` with numbers in the original column order |
+| Batch prediction | `{"id":"MODEL_ID","rows":[[1,2],[3,4]]}` for a two-feature classifier |
 | Delete | `{"id":"MODEL_ID","action":"delete"}` |
 
 Allowed algorithm identifiers are logistic, neighbors, tree, forest and svm. The API limits JSON text to 250,000 characters. Models include scaling parameters, field names and test counts. Nearest-neighbor models retain standardized training records and labels, which may be reversible. Use non-sensitive data only. Delete models explicitly when finished. Private Blob storage and serverless calls count toward provider quotas. The cloud workspace does not provide long-running background training or the Python registry.
@@ -83,3 +84,10 @@ The owner can POST to /api/accounts with the same X-API-Key header. Send an acti
 For an active model, expand **Share evaluation** and select **Publish results**. Share the resulting link only with intended viewers. Anyone with the URL can see the algorithm, feature count, held-out counts and accuracy. This page omits names, inputs, training data, model weights and inference access. Choose **Unpublish** to disable the page. Republishing reuses the URL. Deleting the model also unpublishes it.
 
 The equivalent POST actions on /api/cloud are `publish` and `unpublish`, each with the model ID in the id field. PDF downloads run in the browser and do not publish results.
+
+
+### Batch input rules
+
+Send 1–500 rows in training feature order. The endpoint validates the entire batch and returns a results array in the same order. Each result includes score and prediction at threshold 0.5. Invalid batches return HTTP 422 without partial predictions. Use the existing member or owner key and keep the total JSON body within the request limit.
+
+The cloud form accepts a CSV up to 200,000 bytes. Include a header row with exactly the original feature names, in any order, without the target. The browser puts the columns back into training order and checks numeric values before submission. Blank cells and values outside ±10 billion are rejected. Use non-sensitive data. Inputs are transmitted when you run the batch.

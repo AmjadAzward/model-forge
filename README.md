@@ -40,6 +40,13 @@ The browser lab computes the ROC curve, learning curve and permutation importanc
 4. Move the epoch slider under **Neural network** to train a separate six-unit hidden layer and inspect its activations. This teaching model runs locally in JavaScript.
 5. Download a PDF evaluation or test predictions in CSV. The **Dataset assistant** can check a separate CSV on your device and recommend a model with three-fold validation. It uses deterministic rules and measurements.
 
+### Save a run and score a CSV
+
+1. Open **Experiment library** in the [browser lab](https://model-forge-three.vercel.app/lab). Name and save up to 25 experiments in this browser. Use **Download run** for a portable JSON file. Open that file on another device to restore the seed, pattern, noise, drawn points, classifier, threshold and selected point. Models are refitted on load.
+2. Below the confusion matrix, choose **Export training CSV** and **Export test inputs**. The first file includes your added points and labels. The second contains only the 50 test inputs.
+3. In the [cloud workspace](https://model-forge-three.vercel.app/cloud), use the training file with **Train and save**. Cloud training creates its own validation split and standardizes features, so the fitted model can differ from the lab model.
+4. Choose the test inputs under **Batch predictions** and click **Run batch**. Preview the first ten results or download the full CSV with predictions and class 1 scores. For your own inputs, use the template to match the model's feature names.
+
 ### Private cloud workspace
 
 Open [Cloud workspace](https://model-forge-three.vercel.app/cloud) with your owner or member key. Upload a numeric CSV with headers, 1–16 feature columns and a final 0/1 target column. Use 40–1,000 rows and files under 230 KB. Choose an algorithm and click **Train and save**. Use **Load saved models** to reopen a classifier and predict new rows. The hosted service uses an 80/20 seeded split and standardizes features using the training partition.
