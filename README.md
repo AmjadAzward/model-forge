@@ -47,6 +47,14 @@ The browser lab computes the ROC curve, learning curve and permutation importanc
 3. In the [cloud workspace](https://model-forge-three.vercel.app/cloud), use the training file with **Train and save**. Cloud training creates its own validation split and standardizes features, so the fitted model can differ from the lab model.
 4. Choose the test inputs under **Batch predictions** and click **Run batch**. Preview the first ten results or download the full CSV with predictions and class 1 scores. For your own inputs, use the template to match the model's feature names.
 
+### Compare error costs and review mistakes
+
+In the [browser lab](https://model-forge-three.vercel.app/lab), try setting the cost of a missed positive to 10 and a false alarm to 1. **Cost of mistakes** compares thresholds from 0.05 to 0.95 in steps of 0.05 on 100 independent synthetic validation points. Total cost is the number of false positives times their cost plus the number of false negatives times theirs. Apply a lower-cost threshold or download the table to compare alternatives.
+
+**Review predictions** filters the 50 test points by outcome. Click a row number to move the crosshair to that point. Sort by distance from the threshold to find borderline decisions. The CSV includes every matching row, including those on other pages.
+
+To evaluate a saved cloud model trained on the lab training CSV, choose **Export labeled test set**. In [Cloud workspace](https://model-forge-three.vercel.app/cloud), load that model, choose **Evaluate labeled rows** under Batch mode, and select the file. Use the same workflow with fresh labeled data from your own project. The browser separates labels before sending features for scoring. Adjusting the review threshold recomputes metrics locally and leaves the saved model unchanged.
+
 ### Private cloud workspace
 
 Open [Cloud workspace](https://model-forge-three.vercel.app/cloud) with your owner or member key. Upload a numeric CSV with headers, 1–16 feature columns and a final 0/1 target column. Use 40–1,000 rows and files under 230 KB. Choose an algorithm and click **Train and save**. Use **Load saved models** to reopen a classifier and predict new rows. The hosted service uses an 80/20 seeded split and standardizes features using the training partition.
