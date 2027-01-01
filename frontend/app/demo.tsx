@@ -403,6 +403,16 @@ function Experiment({ reset }: { reset: () => void }) {
             >
               Export test inputs
             </button>{" "}
+            <button
+              onClick={() =>
+                downloadCsv("evaluation-" + seed, [
+                  ["x", "y", "label"],
+                  ...model.test.map((p) => [p.x, p.y, p.label]),
+                ])
+              }
+            >
+              Export labeled test set
+            </button>
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
           <section>
