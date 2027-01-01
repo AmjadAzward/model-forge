@@ -147,16 +147,27 @@ export async function POST(req: Request) {
     );
     return Response.json({ url: "/share/" + token });
   }
-  if (body.values === undefined) return Response.json(summary);
-  if (
-    !Array.isArray(body.values) ||
-    body.values.length !== mean.length ||
-    !body.values.every((v: number) => Number.isFinite(v) && Math.abs(v) <= 1e10)
-  )
-    return fail("Supply one number per feature");
-  const value = score(
-    model,
-    mean.map((m, i) => (body.values[i] - m) / scale[i]),
-  );
-  return Response.json({ score: value, prediction: Number(value >= 0.5) });
+  if (body.values === undefined && body.rows === undefined)
+    return Response.json(summary);
+  const batch = body.rows !== undefined;
+  const rows: unknown[] = batch ? body.rows : [body.values];
+  if (!Array.isArray(rows) || !rows.length || rows.length > 500)
+    return fail("Provide 1–500 rows");
+  const results = [];
+  for (const [index, row] of rows.entries()) {
+    if (
+      !Array.isArray(row) ||
+      row.length !== mean.length ||
+      !row.every((v) => Number.isFinite(v) && Math.abs(v) <= 1e10)
+    )
+      return fail(
+        "Row " + (index + 1) + " requires " + mean.length + " numeric values",
+      );
+    const value = score(
+      model,
+      mean.map((m, i) => (row[i] - m) / scale[i]),
+    );
+    results.push({ score: value, prediction: Number(value >= 0.5) });
+  }
+  return Response.json(batch ? { results } : results[0]);
 }
