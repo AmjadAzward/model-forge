@@ -1,4 +1,5 @@
 "use client";
+import { Review } from "./review";
 import Costs from "./costs";
 import { downloadCsv } from "./csv";
 import Snapshots from "./snapshots";
@@ -403,6 +404,25 @@ function Experiment({ reset }: { reset: () => void }) {
               Export test inputs
             </button>{" "}
             <button onClick={download}>Export test predictions (.csv)</button>
+          </section>
+          <section>
+            <Review
+              rows={results.map((p) => ({
+                actual: p.label,
+                score: p[kind],
+                features: [p.x, p.y],
+              }))}
+              columns={["x", "y"]}
+              threshold={threshold}
+              inspect={(r) => {
+                paint(-1);
+                setX(r.features[0]);
+                setY(r.features[1]);
+                document
+                  .querySelector('svg[aria-label^="Two training"]')
+                  ?.scrollIntoView({ block: "center" });
+              }}
+            />
           </section>
           <Arena run={model} kind={kind} t={threshold} />
           <Surface model={classifier} threshold={threshold} />
