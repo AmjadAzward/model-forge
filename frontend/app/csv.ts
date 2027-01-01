@@ -44,3 +44,25 @@ export function batchRows(csv: string, columns: string[]) {
     });
   });
 }
+
+export function evaluationRows(csv: string, columns: string[]) {
+  const headers =
+    Papa.parse<string[]>(csv, {
+      delimiter: ",",
+      skipEmptyLines: "greedy",
+      preview: 1,
+    }).data[0] ?? [];
+  const targets = headers.filter((name) => !columns.includes(name));
+  if (targets.length !== 1 || !targets[0].trim())
+    throw Error(
+      "Include exactly one extra column with the observed class (0 or 1).",
+    );
+  const rows = batchRows(csv, [...columns, targets[0]]);
+  const labels = rows.map((row, i) => {
+    const label = row.pop()!;
+    if (label !== 0 && label !== 1)
+      throw Error("Expected 0 or 1 in the label column at data row " + (i + 1));
+    return label;
+  });
+  return { rows, labels };
+}
