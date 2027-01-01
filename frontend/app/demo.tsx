@@ -1,5 +1,6 @@
 "use client";
 import { downloadCsv } from "./csv";
+import Snapshots from "./snapshots";
 import Explain from "./explain";
 import Network from "./network";
 import Advisor from "./advisor";
@@ -149,6 +150,20 @@ function Experiment({ reset }: { reset: () => void }) {
           training points. Click the plot to predict a new point.
         </p>
       </div>
+      <Snapshots
+        config={{ seed, noise, kind, pattern, threshold, x, y, extra }}
+        restore={(c) => {
+          setSeed(c.seed);
+          setNoise(c.noise);
+          select(c.kind);
+          setPattern(c.pattern);
+          setThreshold(c.threshold);
+          setX(c.x);
+          setY(c.y);
+          draw(c.extra);
+          paint(-1);
+        }}
+      />
       <div className={styles.layout}>
         <div>
           <section>
