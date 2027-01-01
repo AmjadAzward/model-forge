@@ -1,4 +1,5 @@
 "use client";
+import { downloadCsv } from "./csv";
 import Explain from "./explain";
 import Network from "./network";
 import Advisor from "./advisor";
@@ -364,6 +365,26 @@ function Experiment({ reset }: { reset: () => void }) {
               }
             >
               Download PDF report
+            </button>{" "}
+            <button
+              onClick={() =>
+                downloadCsv("training-" + seed, [
+                  ["x", "y", "label"],
+                  ...model.train.map((p) => [p.x, p.y, p.label]),
+                ])
+              }
+            >
+              Export training CSV
+            </button>{" "}
+            <button
+              onClick={() =>
+                downloadCsv("inputs-" + seed, [
+                  ["x", "y"],
+                  ...model.test.map((p) => [p.x, p.y]),
+                ])
+              }
+            >
+              Export test inputs
             </button>{" "}
             <button onClick={download}>Export test predictions (.csv)</button>
           </section>
