@@ -16,7 +16,7 @@ export function fitDemo(
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
     return state / 4294967296;
   }
-  const data = Array.from({ length: 250 }, () => {
+  const data = Array.from({ length: 350 }, () => {
     const x = random() * 2 - 1,
       y = random() * 2 - 1;
     const signal =
@@ -30,7 +30,8 @@ export function fitDemo(
     return { x, y, label: Number(signal + (random() - 0.5) * noise > 0) };
   });
   const train = data.slice(0, 200).concat(extra),
-    test = data.slice(200);
+    test = data.slice(200, 250),
+    validation = data.slice(250);
 
   const samples = train.map((p) => ({ x: [p.x, p.y], y: p.label }));
   const models = Object.fromEntries(
@@ -42,5 +43,5 @@ export function fitDemo(
       algorithms.map((k) => [k, score(models[k], [p.x, p.y])]),
     ) as Record<Algorithm, number>),
   }));
-  return { seed, train, test, samples, scores, models };
+  return { seed, train, test, validation, samples, scores, models };
 }

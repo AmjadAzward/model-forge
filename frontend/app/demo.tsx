@@ -1,4 +1,5 @@
 "use client";
+import Costs from "./costs";
 import { downloadCsv } from "./csv";
 import Snapshots from "./snapshots";
 import Explain from "./explain";
