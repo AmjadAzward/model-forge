@@ -434,6 +434,12 @@ function Experiment({ reset }: { reset: () => void }) {
               </p>
             </details>
           </section>
+          <Costs
+            model={classifier}
+            validation={model.validation}
+            threshold={threshold}
+            apply={setThreshold}
+          />
           <section>
             <h2>Model comparison</h2>
             {algorithms.map((k) => (
