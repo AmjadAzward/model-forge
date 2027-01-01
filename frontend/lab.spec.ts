@@ -84,3 +84,69 @@ test("reopen a saved drawing and export separate training and scoring files", as
     expect(csv.trim().split(/\r?\n/)).toHaveLength(count + 1);
   }
 });
+
+import { measure, sweep } from "./app/costs";
+import { evaluationRows } from "./app/csv";
+import { fitDemo } from "./app/demo-model";
+
+test("cost sweep penalizes missed positives and leaves test rows separate", () => {
+  const data = [
+    { value: 0.4, label: 1 },
+    { value: 0.45, label: 0 },
+    { value: 0.5, label: 1 },
+  ];
+  expect(measure(data, 0.5, 1, 5)).toEqual({
+    threshold: 0.5,
+    fp: 0,
+    fn: 1,
+    cost: 5,
+  });
+  const options = sweep(data, 1, 5);
+  expect(options).toHaveLength(19);
+  expect(Math.min(...options.map((r) => r.cost))).toBe(1);
+  const run = fitDemo(42, 1);
+  expect(run.validation).toHaveLength(100);
+  expect(
+    new Set(
+      [...run.validation, ...run.test, ...run.train].map(
+        (p) => p.x + "," + p.y,
+      ),
+    ).size,
+  ).toBe(350);
+});
+test("evaluation separates labels regardless of column order", () => {
+  expect(evaluationRows("b,truth,a\n3,1,-2\n2,0,3", ["a", "b"])).toEqual({
+    rows: [
+      [-2, 3],
+      [3, 2],
+    ],
+    labels: [1, 0],
+  });
+  expect(() => evaluationRows("b,a\n1,2", ["a", "b"])).toThrow(/extra column/);
+  expect(() => evaluationRows("a,b,truth\n1,2,3", ["a", "b"])).toThrow(
+    /label column/,
+  );
+});
+test("reviewing an incorrect decision moves the prediction crosshair", async ({
+  page,
+}) => {
+  await page.goto("http://localhost:3000/lab", { waitUntil: "networkidle" });
+  const plot = page.locator('svg[aria-label^="Two training"] g').last();
+  const before = await plot.getAttribute("transform");
+  await page
+    .getByRole("button", { name: /Inspect row/ })
+    .first()
+    .click();
+  await expect(plot).not.toHaveAttribute("transform", before!);
+  await page.getByRole("slider", { name: "False negative cost" }).fill("50");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export cost table" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  const rows = csv.trim().split(/\r?\n/).slice(1);
+  expect(rows).toHaveLength(19);
+  for (const row of rows) {
+    const [, fp, fn, , cost, total] = row.split(",").map(Number);
+    expect(cost).toBe(50);
+    expect(total).toBe(fp + fn * 50);
+  }
+});
