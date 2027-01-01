@@ -1,3 +1,4 @@
+import Batch from "./batch";
 import { report } from "./report";
 import Members from "./members";
 import { useState } from "react";
@@ -217,6 +218,15 @@ export default function Cloud() {
               Delete model
             </button>
           </form>
+        )}
+        {active && (
+          <Batch
+            key={active.id}
+            columns={active.columns}
+            predict={async (rows) =>
+              (await call({ id: active.id, rows })).results
+            }
+          />
         )}
       </fieldset>
       <p role="status">{busy ? "Working…" : error || result}</p>
